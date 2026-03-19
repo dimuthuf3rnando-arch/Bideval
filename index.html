@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="BidEval — SBD 1 Procurement Bid Evaluation System. Standards-compliant, automated, offline-ready."/>
+<title>BidEval — Procurement Evaluation System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+<!-- Material Symbols replaced with emoji for instant loading -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+
+/* ═══════════════════════════════════════════════════════════════
+   BidEval — NWSDB Procurement Wizard
+   Design: Refined government-grade utility tool
+   Font: DM Sans (modern, readable) + DM Mono (data)
+═══════════════════════════════════════════════════════════════ */
+
+/* ── TOKENS ─────────────────────────────────────────────────── */
+:root {
+  /* Brand */
+  --brand:        #1B4FD8;
+  --brand-dim:    #1B4FD820;
+  --brand-hover:  #1540B8;
+  --brand-light:  #EEF3FF;
+
+  /* Status */
+  --green:        #0F7B54;
+  --green-bg:     #EDFAF5;
+  --red:          #C53030;
+  --red-bg:       #FEF0F0;
+  --amber:        #B45309;
+  --amber-bg:     #FFFBEB;
+
+  /* Surface (Light) */
+  --bg:           #F4F6FB;
+  --surface:      #FFFFFF;
+  --surface-2:    #F8F9FC;
+  --surface-3:    #EFF1F8;
+  --border:       #E2E6F0;
+  --border-focus: #1B4FD8;
+
+  /* Text (Light) */
+  --text:         #111827;
+  --text-2:       #374151;
+  --text-3:       #6B7280;
+  --text-inv:     #FFFFFF;
+
+  /* Sidebar (Light) */
+  --sidebar-bg:   #111827;
+  --sidebar-text: #9CA3AF;
+  --sidebar-act:  #FFFFFF;
+  --sidebar-hi:   #1B4FD830;
+
+  /* Shadow */
+  --shadow-sm:    0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:    0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
+  --shadow-lg:    0 12px 40px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.06);
+
+  /* Spacing & Radius */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+
+  /* Sidebar Width */
+  --sidebar-w: 240px;
+
+  /* Transitions */
+  --t: .18s cubic-bezier(.4,0,.2,1);
+}
+
+[data-theme="dark"] {
+  --brand:        #6B8FF8;
+  --brand-dim:    #6B8FF820;
+  --brand-hover:  #8BA4FA;
+  --brand-light:  #1B2240;
+
+  --green:        #34D399;
+  --green-bg:     #0A2E20;
+  --red:          #F87171;
+  --red-bg:       #2D1515;
+  --amber:        #FCD34D;
+  --amber-bg:     #2D2000;
+
+  --bg:           #0D1117;
+  --surface:      #161B27;
+  --surface-2:    #1C2333;
+  --surface-3:    #222A3A;
+  --border:       #2D3748;
+  --border-focus: #6B8FF8;
+
+  --text:         #F0F4FF;
+  --text-2:       #C8D0E7;
+  --text-3:       #6B7A99;
+  --text-inv:     #0D1117;
+
+  --sidebar-bg:   #0A0E18;
+  --sidebar-text: #6B7A99;
+  --sidebar-act:  #F0F4FF;
+  --sidebar-hi:   #6B8FF820;
+
+  --shadow-sm:    0 1px 3px rgba(0,0,0,.3);
+  --shadow-md:    0 4px 16px rgba(0,0,0,.4);
+  --shadow-lg:    0 12px 40px rgba(0,0,0,.5);
+}
+
+/* ── RESET ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background var(--t), color var(--t);
+}
+img { max-width: 100%; display: block; }
+button { cursor: pointer; font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+
+/* ── THEME TOGGLE ────────────────────────────────────────────── */
+.theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: var(--t);
+}
+.theme-toggle:hover { transform: scale(1.1); box-shadow: var(--shadow-lg); }
+
+/* ── SIDEBAR ─────────────────────────────────────────────────── */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: var(--sidebar-w);
+  height: 100vh;
+  background: var(--sidebar-bg);
+  display: flex;
+  flex-direction: column;
+  z-index: 200;
+  transition: transform var(--t), background var(--t);
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 18px;
+  border-bottom: 1px solid #ffffff10;
+}
+.brand-icon { color: var(--brand); flex-shrink: 0; }
+.brand-name { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -.3px; }
+.brand-sub  { font-size: 10px; color: var(--sidebar-text); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 1px; }
+
+.sidebar-steps {
+  flex: 1;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: var(--t);
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  color: var(--sidebar-text);
+}
+.step-item:hover { background: var(--sidebar-hi); color: #fff; }
+.step-item.active { background: var(--brand); color: #fff; }
+.step-item.done { color: var(--green); }
+.step-item.done:hover { background: var(--sidebar-hi); }
+.step-item.locked { opacity: .4; cursor: not-allowed; }
+.step-item.locked:hover { background: none; color: var(--sidebar-text); }
+
+.step-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+  flex-shrink: 0;
+  font-family: 'DM Mono', monospace;
+}
+.step-item.active .step-num { background: #fff; color: var(--brand); border-color: #fff; }
+.step-item.done .step-num  { background: var(--green); border-color: var(--green); color: #fff; font-size: 11px; }
+
+.step-info { display: flex; flex-direction: column; gap: 1px; }
+.step-label { font-size: 12px; font-weight: 600; line-height: 1.2; }
+.step-desc  { font-size: 10px; opacity: .7; line-height: 1.2; }
+
+.sidebar-footer {
+  padding: 12px 10px;
+  border-top: 1px solid #ffffff10;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sidebar-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sidebar-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: var(--t);
+  text-decoration: none;
+  width: 100%;
+}
+.sidebar-action:hover { background: var(--sidebar-hi); color: #fff; }
+
+/* ── MOBILE HEADER ───────────────────────────────────────────── */
+.mobile-header {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  background: var(--sidebar-bg);
+  z-index: 150;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  box-shadow: var(--shadow-md);
+}
+.hamburger {
+  width: 36px; height: 36px;
+  background: none;
+  border: none;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 5px;
+}
+.hamburger span {
+  display: block; width: 20px; height: 2px;
+  background: #fff;
+  border-radius: 2px;
+  transition: var(--t);
+}
+.mobile-brand { font-size: 15px; font-weight: 700; color: #fff; flex: 1; }
+.mobile-step  { font-size: 11px; color: var(--sidebar-text); font-family: 'DM Mono', monospace; }
+
+.sidebar-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 190;
+  backdrop-filter: blur(2px);
+}
+
+/* ── MAIN ────────────────────────────────────────────────────── */
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  padding: 32px 36px 80px;
+  max-width: calc(1100px + var(--sidebar-w));
+  width: 100%;
+}
+
+/* ── PAGE HEADER ─────────────────────────────────────────────── */
+.page-header {
+  margin-bottom: 28px;
+}
+.page-header-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.page-icon {
+  width: 48px; height: 48px;
+  border-radius: var(--r-md);
+  background: var(--brand-dim);
+  color: var(--brand);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.page-title { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -.4px; line-height: 1.2; }
+.page-sub   { font-size: 13px; color: var(--text-3); margin-top: 4px; line-height: 1.5; }
+.page-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 11px; font-weight: 600;
+  background: var(--brand-dim);
+  color: var(--brand);
+  margin-top: 8px;
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── CARD ────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+  transition: background var(--t), border-color var(--t);
+  animation: fadeUp .25s ease both;
+}
+.card-body { padding: 24px 28px; }
+.card-header {
+  padding: 18px 28px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+  margin-bottom: 0;
+}
+.card-header-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.card-header-sub   { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── FORM GRID ───────────────────────────────────────────────── */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.form-grid.g1 { grid-template-columns: 1fr; }
+.form-grid.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.full  { grid-column: 1 / -1; }
+.span2 { grid-column: span 2; }
+
+/* ── FIELD ───────────────────────────────────────────────────── */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
+.field label .req { color: var(--red); margin-left: 2px; }
+
+.field input,
+.field select,
+.field textarea {
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 10px 13px;
+  font-size: 14px;
+  color: var(--text);
+  transition: border-color var(--t), box-shadow var(--t), background var(--t);
+  outline: none;
+  width: 100%;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--brand-dim);
+  background: var(--surface);
+}
+.field input::placeholder,
+.field textarea::placeholder { color: var(--text-3); opacity: .7; }
+.field textarea { resize: vertical; min-height: 80px; }
+.field select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+.field-hint { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+.field-error { font-size: 11px; color: var(--red); margin-top: 2px; display: none; }
+.field.has-error input,
+.field.has-error select { border-color: var(--red); }
+.field.has-error .field-error { display: block; }
+
+/* ── SECTION DIVIDER ─────────────────────────────────────────── */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+.section-divider-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  white-space: nowrap;
+}
+.section-divider-line { flex: 1; height: 1px; background: var(--border); }
+
+/* ── INFO BANNER ─────────────────────────────────────────────── */
+.info-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--r-sm);
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin-bottom: 20px;
+  border: 1px solid;
+}
+.info-banner.info   { background: var(--brand-light); border-color: var(--brand-dim); color: var(--brand); }
+.info-banner.warn   { background: var(--amber-bg); border-color: #FCD34D40; color: var(--amber); }
+.info-banner.success{ background: var(--green-bg); border-color: #34D39940; color: var(--green); }
+.info-banner-icon   { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── TABLE ───────────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; border-radius: var(--r-md); border: 1px solid var(--border); }
+.eval-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.eval-table th {
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  padding: 11px 14px;
+  text-align: left;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+.eval-table th.center { text-align: center; }
+.eval-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+  vertical-align: middle;
+}
+.eval-table tr:last-child td { border-bottom: none; }
+.eval-table tbody tr:hover td { background: var(--surface-2); }
+.eval-table td.center { text-align: center; }
+.eval-table td.right  { text-align: right; font-family: 'DM Mono', monospace; font-size: 13px; }
+.eval-table td.mono   { font-family: 'DM Mono', monospace; font-size: 12px; }
+.eval-table .section-row td {
+  background: var(--brand-light);
+  color: var(--brand);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+}
+[data-theme="dark"] .eval-table .section-row td {
+  background: var(--brand-dim);
+}
+.eval-table .subtotal-row td { background: var(--surface-3); font-weight: 700; }
+.eval-table .grand-row td    { background: var(--green-bg); font-weight: 700; color: var(--green); }
+.eval-table .rank-row td     { background: var(--amber-bg); font-weight: 700; color: var(--amber); }
+.eval-table input[type="number"],
+.eval-table input[type="text"] {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 6px 10px;
+  font-size: 13px;
+  color: var(--text);
+  width: 100%;
+  text-align: right;
+  font-family: 'DM Mono', monospace;
+  transition: border-color var(--t);
+  outline: none;
+  min-width: 110px;
+}
+.eval-table input[type="text"].t-left { text-align: left; font-family: 'DM Sans', sans-serif; min-width: 140px; }
+.eval-table input:focus { border-color: var(--border-focus); }
+
+/* ── TOGGLE BUTTONS ──────────────────────────────────────────── */
+.toggle-group { display: flex; gap: 3px; justify-content: center; }
+.tog {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-3);
+  border-radius: var(--r-sm);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--t);
+  font-family: 'DM Mono', monospace;
+  line-height: 1;
+}
+.tog:hover { border-color: var(--text-3); }
+.tog.yes { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+.tog.no  { background: var(--red-bg);   border-color: var(--red);   color: var(--red); }
+.tog.na  { background: var(--surface-3); border-color: var(--text-3); color: var(--text-3); }
+
+/* ── BIDDER CHIP ─────────────────────────────────────────────── */
+.bidder-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.bidder-chip {
+  padding: 6px 16px;
+  border-radius: 100px;
+  border: 1.5px solid var(--border);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--text-3);
+  transition: var(--t);
+}
+.bidder-chip:hover  { border-color: var(--brand); color: var(--brand); }
+.bidder-chip.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+/* ── STATUS BADGE ────────────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 11px; font-weight: 700;
+  font-family: 'DM Mono', monospace;
+}
+.badge.green   { background: var(--green-bg);  color: var(--green); }
+.badge.red     { background: var(--red-bg);    color: var(--red); }
+.badge.amber   { background: var(--amber-bg);  color: var(--amber); }
+.badge.brand   { background: var(--brand-dim); color: var(--brand); }
+
+/* ── BUTTONS ─────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 20px;
+  border-radius: var(--r-sm);
+  font-size: 13px; font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: var(--t);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn svg { flex-shrink: 0; }
+.btn-primary   { background: var(--brand); color: #fff; }
+.btn-primary:hover   { background: var(--brand-hover); box-shadow: 0 4px 12px var(--brand-dim); transform: translateY(-1px); }
+.btn-secondary { background: var(--surface-3); color: var(--text-2); border: 1.5px solid var(--border); }
+.btn-secondary:hover { background: var(--surface-2); border-color: var(--text-3); }
+.btn-ghost     { background: none; color: var(--text-3); border: 1.5px solid var(--border); }
+.btn-ghost:hover { border-color: var(--text-2); color: var(--text); }
+.btn-success   { background: var(--green); color: #fff; }
+.btn-success:hover { opacity: .9; transform: translateY(-1px); }
+.btn-danger    { background: var(--red-bg); color: var(--red); border: 1.5px solid transparent; }
+.btn-danger:hover { border-color: var(--red); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-lg { padding: 13px 28px; font-size: 15px; }
+.btn-icon { padding: 8px; border-radius: var(--r-sm); }
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none !important; }
+
+/* ── NAV BAR ─────────────────────────────────────────────────── */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0 0;
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.nav-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+/* ── DYNAMIC ROW (committee / bill) ─────────────────────────── */
+.dyn-row {
+  display: grid;
+  gap: 14px;
+  align-items: end;
+  padding: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  margin-bottom: 10px;
+  transition: var(--t);
+  animation: fadeUp .2s ease both;
+}
+.dyn-row:hover { border-color: var(--brand-dim); }
+.dyn-row-header {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--brand);
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  grid-column: 1 / -1;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+/* ── ADD BUTTON ──────────────────────────────────────────────── */
+.add-row-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--r-md);
+  border: 2px dashed var(--border);
+  background: none;
+  color: var(--text-3);
+  font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  transition: var(--t);
+  margin-top: 8px;
+}
+.add-row-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+
+/* ── NUMBER INPUT LARGE ──────────────────────────────────────── */
+.num-input-large {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 220px;
+}
+.num-input-large button {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-size: 20px;
+  color: var(--text-2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: var(--t);
+}
+.num-input-large button:hover { border-color: var(--brand); color: var(--brand); }
+.num-input-large .num-val {
+  font-size: 32px; font-weight: 700;
+  color: var(--brand);
+  min-width: 56px; text-align: center;
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── SUMMARY CARD ────────────────────────────────────────────── */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.summary-item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 16px;
+}
+.summary-item-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; color: var(--text-3); margin-bottom: 6px; }
+.summary-item-value { font-size: 18px; font-weight: 700; color: var(--text); font-family: 'DM Mono', monospace; }
+.summary-item-sub   { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+.summary-item.highlight { border-color: var(--brand); background: var(--brand-light); }
+.summary-item.highlight .summary-item-value { color: var(--brand); }
+
+/* ── WELCOME SCREEN ──────────────────────────────────────────── */
+.welcome-wrap {
+  display: flex; align-items: center; justify-content: center;
+  min-height: calc(100vh - 80px);
+}
+.welcome-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+  padding: 48px 52px;
+  max-width: 580px;
+  width: 100%;
+  text-align: center;
+  animation: fadeUp .35s ease both;
+}
+.welcome-logo {
+  width: 72px; height: 72px;
+  border-radius: var(--r-lg);
+  background: var(--brand-dim);
+  color: var(--brand);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  margin: 0 auto 20px;
+}
+.welcome-title { font-size: 28px; font-weight: 700; letter-spacing: -.5px; margin-bottom: 10px; }
+.welcome-sub   { font-size: 15px; color: var(--text-3); line-height: 1.6; margin-bottom: 28px; }
+.welcome-features {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 32px; text-align: left;
+}
+.welcome-feature {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--text-2);
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+}
+.welcome-feature-icon { font-size: 16px; flex-shrink: 0; }
+.welcome-actions { display: flex; flex-direction: column; gap: 10px; }
+
+/* ── BIDDER NUMBER SELECTOR ──────────────────────────────────── */
+.bidder-count-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px;
+  background: var(--surface-2);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+.bidder-count-label { font-size: 16px; font-weight: 600; color: var(--text-2); text-align: center; }
+.bidder-count-sub   { font-size: 12px; color: var(--text-3); margin-top: 4px; text-align: center; }
+
+/* ── PROGRESS BAR ────────────────────────────────────────────── */
+.progress-strip {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-bottom: 32px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--brand), #6B8FF8);
+  border-radius: 2px;
+  transition: width .4s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── TOAST ───────────────────────────────────────────────────── */
+.toast-wrap {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  z-index: 9999;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 18px;
+  border-radius: var(--r-md);
+  background: var(--text);
+  color: var(--surface);
+  font-size: 13px; font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  animation: slideIn .25s ease both;
+  max-width: 320px;
+}
+.toast.success { background: var(--green); color: #fff; }
+.toast.error   { background: var(--red);   color: #fff; }
+@keyframes slideIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+@keyframes slideOut{ from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(20px); } }
+
+/* ── EMOJI ICONS (replaces Material Symbols — instant load) ─── */
+.ms { display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1em; line-height: 1; flex-shrink: 0; user-select: none; vertical-align: middle; }
+.ms.sm { font-size: .85em; }
+.ms.xs { font-size: .75em; }
+.ms.lg { font-size: 1.4em; }
+.ms.fill { /* no-op with emoji */ }
+
+/* ── DYN-ROW VARIANTS ────────────────────────────────────────── */
+.dyn-row-committee { grid-template-columns: 140px 1fr 1fr 1fr; }
+.dyn-row-committee[style*="--has-del"] { grid-template-columns: 140px 1fr 1fr 1fr 40px; }
+.dyn-row-bidder    { grid-template-columns: 1fr 1fr auto; }
+
+@media (max-width: 700px) {
+  .dyn-row-committee,
+  .dyn-row-committee[style*="--has-del"],
+  .dyn-row-bidder { grid-template-columns: 1fr; }
+}
+
+/* ── RESPONSIVE ──────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(calc(-1 * var(--sidebar-w))); }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+  .sidebar-overlay.open { display: block; }
+  .mobile-header { display: flex; }
+  .main { margin-left: 0; padding: 76px 16px 80px; max-width: 100%; }
+  .theme-toggle { top: 10px; right: 10px; }
+  .form-grid.g3 { grid-template-columns: 1fr 1fr; }
+  .welcome-card { padding: 28px 20px; max-width: 100%; }
+  .welcome-features { grid-template-columns: 1fr; }
+  .card-body { padding: 18px 16px; }
+  .card-header { padding: 14px 16px; }
+  .page-title { font-size: 18px; }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .dyn-row { padding: 14px; }
+  .btn { padding: 9px 16px; font-size: 13px; }
+  .btn-lg { padding: 11px 20px; font-size: 14px; }
+  .toast-wrap { bottom: 16px; right: 16px; left: 16px; }
+  .toast { max-width: 100%; }
+}
+@media (max-width: 600px) {
+  .form-grid, .form-grid.g3 { grid-template-columns: 1fr; }
+  .full, .span2 { grid-column: 1; }
+  .dyn-row { grid-template-columns: 1fr !important; padding: 12px; }
+  .nav-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .nav-right { justify-content: stretch; flex-direction: column; }
+  .nav-right .btn { width: 100%; justify-content: center; }
+  .eval-table th, .eval-table td { padding: 7px 8px; font-size: 11.5px; }
+  .eval-table input[type="number"],
+  .eval-table input[type="text"] { min-width: 80px; font-size: 12px; padding: 5px 6px; }
+  .summary-grid { grid-template-columns: 1fr 1fr; }
+  .bidder-count-wrap { padding: 20px 16px; }
+  .num-input-large .num-val { font-size: 26px; }
+  .bidder-chips { gap: 6px; }
+  .bidder-chip { padding: 5px 12px; font-size: 11px; }
+  .page-icon { width: 40px; height: 40px; font-size: 18px; }
+  .page-title { font-size: 17px; }
+  .card-body { padding: 14px 12px; }
+  .card-header { padding: 12px 12px; }
+  .section-divider { margin: 16px 0 12px; }
+  .toggle-group { flex-wrap: wrap; }
+  .tog { padding: 5px 8px; font-size: 11px; }
+  .info-banner { padding: 10px 12px; font-size: 12px; }
+  .welcome-card { padding: 24px 16px; }
+  .welcome-title { font-size: 22px; }
+  .welcome-sub { font-size: 14px; }
+}
+@media (max-width: 380px) {
+  .summary-grid { grid-template-columns: 1fr; }
+  .main { padding: 72px 10px 60px; }
+  .card-body { padding: 12px 10px; }
+  .eval-table th, .eval-table td { padding: 6px 6px; font-size: 11px; }
+}
+
+/* ── PRINT ───────────────────────────────────────────────────── */
+@media print {
+  .sidebar, .theme-toggle, .mobile-header, .nav-bar, .sidebar-overlay { display: none !important; }
+  .main { margin: 0; padding: 20px; }
+  .card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+}
+
+/* ── SCROLLBAR ───────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+/* ═══ LANDING PAGE ═══════════════════════════════════════════ */
+#landing{height:100vh;min-height:0;background:var(--sidebar-bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.lg{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(27,79,216,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(27,79,216,.07) 1px,transparent 1px);background-size:56px 56px;animation:gridMove 24s linear infinite}
+[data-theme="dark"] .lg{background-image:linear-gradient(rgba(96,165,250,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,.05) 1px,transparent 1px)}
+.lo{position:absolute;border-radius:50%;filter:blur(88px);pointer-events:none}
+.lo1{width:520px;height:520px;background:rgba(27,79,216,.16);top:-120px;left:-100px;animation:orbA 14s ease-in-out infinite}
+.lo2{width:380px;height:380px;background:rgba(5,150,105,.11);bottom:-80px;right:-60px;animation:orbB 17s ease-in-out infinite}
+.lo3{width:240px;height:240px;background:rgba(124,58,237,.07);top:45%;left:58%;animation:orbA 11s ease-in-out infinite reverse}
+@keyframes gridMove{from{transform:translateY(0)}to{transform:translateY(56px)}}
+@keyframes orbA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(36px,20px) scale(1.06)}}
+@keyframes orbB{0%,100%{transform:translate(0,0)}50%{transform:translate(-22px,30px) scale(1.08)}}
+@keyframes ctaPulse{0%,100%{box-shadow:0 0 0 0 rgba(27,79,216,.4)}60%{box-shadow:0 0 0 14px rgba(27,79,216,0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.lbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:18px 44px;flex-shrink:0}
+.lbrand{display:flex;align-items:center;gap:12px}
+.lbrand-ic{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#1B4FD8,#059669);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(27,79,216,.35);flex-shrink:0;font-size:20px}
+.lbrand-nm{font-family:'Playfair Display',serif;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.3px;line-height:1}
+.lbrand-sub{font-family:'DM Mono',monospace;font-size:9px;color:rgba(255,255,255,.36);text-transform:uppercase;letter-spacing:1.8px;margin-top:2px}
+.lbar-r{display:flex;align-items:center;gap:8px}
+.lpill{display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:100px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:.18s}
+.lpill-ghost{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.65)}
+.lpill-ghost:hover{background:rgba(255,255,255,.13);color:#fff}
+.lhero{flex:1;display:flex;align-items:center;justify-content:center;padding:16px 44px 0;position:relative;z-index:5;min-height:0;overflow-y:auto}
+.lhero-in{max-width:700px;width:100%;text-align:center;padding:16px 0}
+.leyebrow{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:100px;margin-bottom:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);animation:fadeUp .5s ease both}
+.ley-dot{width:5px;height:5px;border-radius:50%;background:#6B8FF8;box-shadow:0 0 8px #6B8FF8;animation:pulse 2.4s ease infinite;flex-shrink:0}
+.ley-txt{font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.46);letter-spacing:1.5px;text-transform:uppercase}
+.lh1{font-family:'Playfair Display',serif;font-size:clamp(26px,5vw,60px);font-weight:800;color:#fff;line-height:1.08;letter-spacing:-1.5px;margin-bottom:6px;animation:fadeUp .5s .08s ease both}
+.lh1 em{font-style:normal;background:linear-gradient(120deg,#93C5FD 0%,#6EE7B7 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lsub{font-size:clamp(13px,1.6vw,15px);color:rgba(255,255,255,.44);line-height:1.78;max-width:510px;margin:0 auto 22px;animation:fadeUp .5s .16s ease both}
+.lcta{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:22px;animation:fadeUp .5s .22s ease both}
+.lbtn-p{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;border-radius:var(--r-md);background:var(--brand);color:#fff;font-size:14px;font-weight:700;border:none;cursor:pointer;transition:.18s;animation:ctaPulse 3.5s ease infinite 1.2s}
+.lbtn-p:hover{background:var(--brand-hover);transform:translateY(-2px);box-shadow:0 10px 28px rgba(27,79,216,.4)}
+.lbtn-g{display:inline-flex;align-items:center;gap:7px;padding:12px 22px;border-radius:var(--r-md);background:rgba(255,255,255,.06);color:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:600;cursor:pointer;transition:.18s}
+.lbtn-g:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.26);transform:translateY(-1px)}
+.lfeats{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;animation:fadeUp .5s .3s ease both}
+.lfeat{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:100px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:11px;color:rgba(255,255,255,.5);font-weight:500}
+.lstats{position:relative;z-index:5;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0 44px 18px;animation:fadeUp .5s .36s ease both}
+.lstat{text-align:center;padding:0 26px;border-right:1px solid rgba(255,255,255,.07)}
+.lstat:last-child{border-right:none}
+.lstat-n{font-size:22px;font-weight:800;color:#fff;font-family:'Playfair Display',serif;line-height:1}
+.lstat-l{font-size:9px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.9px;margin-top:3px;font-family:'DM Mono',monospace}
+.lfoot{position:relative;z-index:5;flex-shrink:0;background:rgba(255,255,255,.025);border-top:1px solid rgba(255,255,255,.05);padding:11px 44px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.lfoot-copy{display:flex;align-items:center;gap:6px;font-size:11px;color:rgba(255,255,255,.24);font-family:'DM Mono',monospace}
+.dev-logo{font-family:'DM Mono',monospace;font-weight:700;font-size:12.5px;letter-spacing:-.2px}
+.dev-logo::before{content:'<';color:rgba(96,165,250,.55);margin-right:1px}
+.dev-logo::after{content:'/>';color:rgba(52,211,153,.55);margin-left:1px}
+.dev-logo-in{background:linear-gradient(120deg,#93C5FD,#6EE7B7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lfoot-tags{display:flex;gap:6px}
+.ltag{padding:3px 8px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:.6px;font-family:'DM Mono',monospace;background:rgba(255,255,255,.05);color:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.07)}
+/* Animations */
+.card{animation:scaleIn .2s ease both}
+.page-header{animation:fadeUp .22s ease both}
+.dyn-row{animation:fadeUp .18s ease both}
+.step-item{transition:background .15s,color .15s,transform .12s}
+.step-item:hover:not(.locked){transform:translateX(2px)}
+.step-item.active{transform:translateX(3px)}
+.btn-primary:active{transform:scale(.97)}
+.btn-success:active{transform:scale(.97)}
+.eval-table tbody tr{transition:background .12s}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast{animation:toastIn .22s ease both}
+/* Landing Mobile */
+@media(max-width:900px){
+  .lbar,.lhero,.lstats,.lfoot{padding-left:18px;padding-right:18px}
+  .lstats{flex-wrap:wrap;gap:12px}
+  .lstat{border-right:none}
+  .lhero{padding-top:12px}
+}
+@media(max-width:600px){
+  #landing{height:100svh}
+  .lbar{padding:14px 16px}
+  .lbrand-nm{font-size:15px}
+  .lbrand-sub{display:none}
+  .lhero{padding:10px 16px 0;align-items:flex-start}
+  .lhero-in{padding:8px 0}
+  .leyebrow{margin-bottom:12px;font-size:9px}
+  .lsub{margin-bottom:16px;font-size:13px}
+  .lstats{padding:0 16px 12px;flex-wrap:wrap;gap:4px 0}
+  .lstat{padding:0 14px;flex:1;min-width:80px}
+  .lstat-n{font-size:18px}
+  .lstats{flex-direction:row;flex-wrap:wrap;justify-content:center}
+  .lcta{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:14px}
+  .lcta button,.lcta label{width:100%;justify-content:center}
+  .lbtn-p,.lbtn-g{padding:12px 20px;font-size:13.5px}
+  .lfeats{gap:6px;margin-bottom:4px}
+  .lfeat{font-size:10px;padding:4px 9px}
+  .lfoot{padding:8px 16px;flex-direction:column;align-items:flex-start;gap:6px}
+  .lfoot-tags{flex-wrap:wrap}
+}
+@media(max-width:380px){
+  .lbar{padding:12px}
+  .lh1{letter-spacing:-.8px;line-height:1.1}
+  .lstat{padding:0 10px}
+}
+
+/* App hidden by default until launched */
+#app{display:none}
+</style>
+</head>
+<body>
+
+
+<div id="landing">
+  <div class="lg"></div>
+  <div class="lo lo1"></div><div class="lo lo2"></div><div class="lo lo3"></div>
+
+  <div class="lbar">
+    <div class="lbrand">
+      <div class="lbrand-ic"><span class="ms fill">📊</span></div>
+      <div>
+        <div class="lbrand-nm">BidEval</div>
+        <div class="lbrand-sub">Procurement &middot; SBD 1</div>
+      </div>
+    </div>
+    <div class="lbar-r">
+      <button class="lpill lpill-ghost" id="landThemeBtn" onclick="toggleTheme()">
+        <span class="ms xs" id="landThemeIc">🌙</span> Dark Mode
+      </button>
+    </div>
+  </div>
+
+  <div class="lhero">
+    <div class="lhero-in">
+      <div class="leyebrow">
+        <div class="ley-dot"></div>
+        <span class="ley-txt">Procurement Evaluation System &middot; SBD 1 Standard</span>
+      </div>
+      <h1 class="lh1">Evaluate Bids with<br><em>Precision &amp; Confidence.</em></h1>
+      <p class="lsub">A structured, standards-compliant evaluation framework that guides procurement officers through every stage of the bid assessment process — from documentary review to financial ranking — ensuring transparency, accuracy and audit-ready outputs.</p>
+      <div class="lcta">
+        <button class="lbtn-p" onclick="startNew()">
+          <span class="ms fill">▶️</span> Begin New Evaluation
+        </button>
+        <label class="lbtn-g" style="cursor:pointer">
+          <span class="ms">📂</span> Load Saved Session
+          <input type="file" accept=".json" style="display:none" onchange="loadFromLanding(event)"/>
+        </label>
+      </div>
+      <div class="lfeats">
+        <div class="lfeat"><span class="ms">✅</span> SBD 1 Compliant</div>
+        <div class="lfeat"><span class="ms">🔢</span> Auto-Calculations</div>
+        <div class="lfeat"><span class="ms">💾</span> Auto-Saves Locally</div>
+        <div class="lfeat"><span class="ms">📋</span> Excel Export</div>
+        <div class="lfeat"><span class="ms">📱</span> All Devices</div>
+        <div class="lfeat"><span class="ms">📴</span> Works Offline</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lstats">
+    <div class="lstat"><div class="lstat-n">9</div><div class="lstat-l">Guided Steps</div></div>
+    <div class="lstat"><div class="lstat-n">6</div><div class="lstat-l">Report Sheets</div></div>
+    <div class="lstat"><div class="lstat-n">22+</div><div class="lstat-l">Criteria Checks</div></div>
+    <div class="lstat"><div class="lstat-n">&infin;</div><div class="lstat-l">Bidders Supported</div></div>
+  </div>
+
+  <div class="lfoot">
+    <div class="lfoot-copy">
+      <span>&copy;</span>
+      <span class="dev-logo"><span class="dev-logo-in">dimuthuf3rnando</span></span>
+      <span style="opacity:.55">&middot; All evaluation data stored locally &mdash; nothing leaves your device.</span>
+    </div>
+    <div class="lfoot-tags">
+      <span class="ltag">SBD 1</span>
+      <span class="ltag">CLAUSE 26&ndash;29</span>
+      <span class="ltag">OFFLINE FIRST</span>
+    </div>
+  </div>
+</div>
+
+
+<div id="app">
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark/light mode">
+    <span id="themeIcon">🌙</span>
+  </button>
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="7" fill="url(#sbg)"/>
+          <path d="M14 5C14 5 8 11.5 8 16C8 19.3 10.7 22 14 22C17.3 22 20 19.3 20 16C20 11.5 14 5 14 5Z" fill="white" opacity=".88"/>
+          <path d="M9.5 16.5C10.6 15.4 11.7 17 12.8 15.8C13.9 14.6 15 16.2 16.1 15C17.2 13.8 18.3 15.4 19.4 14.2" stroke="url(#sbg)" stroke-width="1.2" stroke-linecap="round"/>
+          <defs><linearGradient id="sbg" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#1B4FD8"/><stop offset="1" stop-color="#059669"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">BidEval</div>
+        <div class="brand-sub">Procurement &middot; SBD 1</div>
+      </div>
+    </div>
+    <div class="sidebar-steps" id="sidebarSteps"></div>
+    <div class="sidebar-footer">
+      <button class="sidebar-action" style="color:rgba(96,165,250,.75)" onclick="goHome()">
+        <span class="ms xs">🏠</span> Back to Home
+      </button>
+      <button class="sidebar-action" onclick="saveProgress()">
+        <span class="ms xs">💾</span> Save Progress
+      </button>
+      <label class="sidebar-action" style="cursor:pointer">
+        <span class="ms xs">📂</span> Load Progress
+        <input type="file" accept=".json" style="display:none" onchange="loadProgress(event)"/>
+      </label>
+    </div>
+  </nav>
+
+  <header class="mobile-header">
+    <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="mobile-brand">BidEval</div>
+    <div class="mobile-step" id="mobileStep"></div>
+  </header>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+
+/* ═══════════════════════════════════════════════════════════════
+   BidEval — NWSDB Procurement Wizard
+   app.js — Main application logic
+═══════════════════════════════════════════════════════════════ */
+
+'use strict';
+
+/* ── CONSTANTS ───────────────────────────────────────────────── */
+const STORAGE_KEY = 'bideval_state_v2';
+
+const STEPS = [
+  { id:'welcome',   label:'Welcome',       desc:'Start or load',          icon:'🏠' },
+  { id:'contract',  label:'Contract',      desc:'Tender details',         icon:'📄' },
+  { id:'committee', label:'Committee',     desc:'Evaluation panel',       icon:'👥' },
+  { id:'bidders',   label:'Bidders',       desc:'Who submitted',          icon:'🏗️' },
+  { id:'table1',    label:'Documentary',   desc:'Evidence checklist',     icon:'📋' },
+  { id:'table2',    label:'Responsiveness',desc:'Eligibility & criteria', icon:'✅' },
+  { id:'bills',     label:'Bill of Qty.',  desc:'Cost breakdown',         icon:'💰' },
+  { id:'table3',    label:'Fin. Summary',  desc:'Bid price overview',     icon:'📊' },
+  { id:'table45',   label:'Detailed Fin.', desc:'Analysis & ranking',     icon:'📈' },
+  { id:'review',    label:'Review',        desc:'Export report',          icon:'🏆' },
+];
+
+const T1_ITEMS = [
+  { no:'1',  ref:'Check List',     desc:'Bid duly filled, completed and signed' },
+  { no:'2',  ref:'Appendix 1A',   desc:'Details of pipe laying works completed within last 5 years and ongoing works' },
+  { no:'3',  ref:'Appendix 1B',   desc:'Details of other civil works completed within last 5 years and ongoing works' },
+  { no:'4',  ref:'Appendix 2A',   desc:'Schedule of key construction personnel / supervisory staff proposed for the Contract' },
+  { no:'5',  ref:'Appendix 3',    desc:'Schedule of major equipment proposed to carry out the work' },
+  { no:'6',  ref:'Appendix 4',    desc:'Financial statement (audited accounts for last 3 years)' },
+  { no:'7',  ref:'Appendix 4A',   desc:'Revolving credit line facility letter from bank' },
+  { no:'8',  ref:'Appendix 4B',   desc:'Authorization to obtain references from the bankers' },
+  { no:'9',  ref:'Appendix 5',    desc:'Work programme proposed by the contractor' },
+  { no:'10', ref:'Appendix 6',    desc:"Bidder's authorization to sign the contract (Power of Attorney)" },
+  { no:'11', ref:'Affidavit',     desc:'Affidavit by the bidder confirming eligibility' },
+  { no:'12', ref:'Section 8',     desc:'Deviations from Specifications (if any)' },
+];
+
+const T2_SECTIONS = [
+  { title:'Meets the Eligibility Criteria as per Clause 4', items:[
+    { key:'e_a', ref:'—',           desc:'Not a blacklisted contractor at the time of bidding' },
+    { key:'e_b', ref:'ICTAD Cert.', desc:'ICTAD registration — correct specialty, grade, and current validity' },
+    { key:'e_c', ref:'Appendix 6', desc:'Valid authorization to sign the bid (Power of Attorney or company resolution)' },
+    { key:'e_d', ref:'Reg. Cert.',  desc:'Certified copy of business registration with the Registrar of Companies' },
+    { key:'e_e', ref:'—',           desc:'Legal status clearly declared (Sole Proprietor / Partnership / Company) with supporting documents' },
+    { key:'e_f', ref:'—',           desc:"Bidder's compliance with Public Contract Act No. 3 of 1987 (mandatory for bid amounts > LKR 5 million)" },
+    { key:'e_g', ref:'Form of Bid', desc:'Form of bid duly filled, properly signed and dated' },
+    { key:'e_h', ref:'Bid Security',desc:'Appropriate bid security submitted — correct type (Bond/Cash), correct amount, and valid up to required date' },
+    { key:'e_i', ref:'Appendix 4A', desc:'Revolving credit line facility letter is valid and in required format' },
+    { key:'e_j', ref:'Appendix 4B', desc:'Banker authorization form duly completed and signed' },
+  ]},
+  { title:'Meets the Qualification Criteria', items:[
+    { key:'q_a', ref:'Appendix 1A', desc:'Total value of pipe laying works performed during last 5 years meets minimum threshold' },
+    { key:'q_b', ref:'Appendix 1B', desc:'Average annual volume of construction work during last 5 years is adequate' },
+    { key:'q_c', ref:'Appendix 2A', desc:'Key construction personnel and supervisory staff are qualified and available' },
+    { key:'q_d', ref:'Appendix 3',  desc:'Major equipment available (owned or can be obtained) for the required work' },
+    { key:'q_e', ref:'App. 4 & 4A', desc:'Financial capability — working capital + credit facility (excl. current commitments) meets minimum requirement' },
+  ]},
+  { title:'Technical Evaluation', items:[
+    { key:'t_a', ref:'Appendix 5', desc:'Realistic and achievable work programme submitted for the contract period' },
+    { key:'t_b', ref:'Section 8',  desc:'Deviations from technical specifications are acceptable or none declared' },
+  ]},
+];
+
+/* ── DEFAULT STATE ───────────────────────────────────────────── */
+function defaultState() {
+  return {
+    step: 0,
+    numBidders: 0,
+    contract: {
+      name:'', no:'', funds:'', ee:0, bidsec:0,
+      bidsecdate:'', bidvalid:'', period:'', advdate:'',
+      closedate:'', closetime:'', cont:10, venue:''
+    },
+    committee: [
+      { role:'Chairman', name:'', designation:'', dept:'' },
+      { role:'Member',   name:'', designation:'', dept:'' },
+      { role:'Member',   name:'', designation:'', dept:'' },
+    ],
+    bidders: [],
+    table1: {},
+    table2: {},
+    bills: [],
+    table4: [],
+    responsive: [],
+    recommendation: '',
+    addlNotes: '',
+    completedSteps: new Set(),
+  };
+}
+
+/* ── STATE ───────────────────────────────────────────────────── */
+let S = defaultState();
+
+/* ── LOCAL STORAGE ───────────────────────────────────────────── */
+function persist() {
+  try {
+    const toSave = { ...S, completedSteps: [...S.completedSteps] };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+  } catch(e) { console.warn('Storage save failed:', e); }
+}
+
+function hydrate() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    saved.completedSteps = new Set(saved.completedSteps || []);
+    S = { ...defaultState(), ...saved };
+    return true;
+  } catch(e) { return false; }
+}
+
+/* ── HELPERS ─────────────────────────────────────────────────── */
+const esc  = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt  = n => Number(n || 0).toLocaleString('en-LK', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const fmtP = n => (Number(n||0) >= 0 ? '+' : '') + Number(n||0).toFixed(1) + '%';
+const el   = id => document.getElementById(id);
+const val  = id => el(id)?.value ?? '';
+const nval = id => parseFloat(el(id)?.value) || 0;
+const icon = (path, size=16) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+
+const MS_MAP={'save':'💾','download':'⬇️','trash':'🗑️','plus':'+','arrow_r':'→','arrow_l':'←','check':'✓','info':'ℹ️','warn':'⚠️','star':'⭐','excel':'📊','analytics':'📊','home':'🏠','dark_mode':'🌙','light_mode':'☀️','play_arrow':'▶️','upload_file':'📂','verified':'✅','calculate':'🔢','table_view':'📋','devices':'📱','wifi_off':'📴','description':'📄','people':'👥','assignment':'📋','fact_check':'✅','payments':'💰','bar_chart':'📊','trending_up':'📈','emoji_events':'🏆','settings':'⚙️','straighten':'📐','add':'＋','delete':'🗑️','warning':'⚠️','arrow_back':'←','arrow_forward':'→','remove':'−'};
+const MS = (ic,cls='')=>`<span class="ms ${cls}">${MS_MAP[ic]||ic}</span>`;
+const ICONS = {
+  save:     '<path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+  download: '<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  trash:    '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>',
+  plus:     '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  arrow_r:  '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+  arrow_l:  '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+  check:    '<polyline points="20 6 9 11 4 16"/>',
+  info:     '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  warn:     '<path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  star:     '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  excel:    '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7l3 4-3 4M13 15h4M13 11h4"/>',
+};
+
+function toast(msg, type='', duration=3000) {
+  let wrap = el('toastWrap');
+  if (!wrap) {
+    wrap = document.createElement('div');
+    wrap.id = 'toastWrap';
+    wrap.className = 'toast-wrap';
+    document.body.appendChild(wrap);
+  }
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span style="font-size:16px">${type==='success'?'✓':type==='error'?'✕':'ℹ'}</span> ${esc(msg)}`;
+  wrap.appendChild(t);
+  setTimeout(() => { t.style.animation='slideOut .25s ease forwards'; setTimeout(()=>t.remove(), 250); }, duration);
+}
+
+/* ── THEME ───────────────────────────────────────────────────── */
+function initTheme() {
+  const saved = localStorage.getItem('bideval_theme') || 'light';
+  setTheme(saved);
+}
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  setTheme(current === 'dark' ? 'light' : 'dark');
+}
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('bideval_theme', t);
+  const btn = el('themeIcon');
+  if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
+  const lb = el('landThemeIc');
+  if (lb) lb.textContent = t === 'dark' ? '☀️' : '🌙';
+  const lt = el('landThemeBtn');
+  if (lt) lt.innerHTML = `<span class="ms xs">${t==='dark'?'☀️':'🌙'}</span> ${t==='dark'?'Light Mode':'Dark Mode'}`;
+}
+el('themeToggle')?.addEventListener('click', toggleTheme);
+
+/* ── SIDEBAR ─────────────────────────────────────────────────── */
+function toggleSidebar() {
+  el('sidebar')?.classList.toggle('open');
+  el('sidebarOverlay')?.classList.toggle('open');
+}
+function closeSidebar() {
+  el('sidebar')?.classList.remove('open');
+  el('sidebarOverlay')?.classList.remove('open');
+}
+// sidebar render
+function renderSidebar() {
+  const wrap = el('sidebarSteps');
+  if (!wrap) return;
+  wrap.innerHTML = STEPS.map((s, i) => {
+    if (i === 0) return '';
+    const done   = S.completedSteps.has(i);
+    const active = S.step === i;
+    const locked = i > 1 && S.numBidders === 0 && i > 3;
+    let cls = 'step-item';
+    if (active) cls += ' active';
+    else if (done) cls += ' done';
+    else if (locked) cls += ' locked';
+    const numContent = done && !active ? '✓' : i;
+    return `<button class="${cls}" onclick="goToStep(${i})" ${locked?'disabled':''}>
+      <div class="step-num">${numContent}</div>
+      <div class="step-info">
+        <div class="step-label">${s.label}</div>
+        <div class="step-desc">${s.desc}</div>
+      </div>
+    </button>`;
+  }).join('');
+  // Mobile
+  const mStep = el('mobileStep');
+  if (mStep && S.step > 0) mStep.textContent = `Step ${S.step} / ${STEPS.length - 1}`;
+}
+
+/* ── ROUTING ─────────────────────────────────────────────────── */
+function goToStep(n, skipValidate=false) {
+  if (!skipValidate && !validateCurrentStep()) return;
+  collectCurrentStep();
+  if (S.step > 0) S.completedSteps.add(S.step);
+  S.step = n;
+  persist();
+  render();
+  closeSidebar();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+function next() { goToStep(S.step + 1); }
+function back() { goToStep(S.step - 1, true); }
+
+/* ── VALIDATION ──────────────────────────────────────────────── */
+function validateCurrentStep() {
+  clearErrors();
+  let ok = true;
+  if (S.step === 1) {
+    if (!val('c_name').trim())  { showError('c_name', 'Contract name is required'); ok=false; }
+    if (!val('c_no').trim())    { showError('c_no',   'Contract number is required'); ok=false; }
+    if (!nval('c_ee'))          { showError('c_ee',   "Engineer's estimate is required"); ok=false; }
+    if (!nval('c_bidsec'))      { showError('c_bidsec','Bid security amount is required'); ok=false; }
+  }
+  if (S.step === 3) {
+    if (!S.numBidders || S.numBidders < 2) { toast("Please enter at least 2 bidders", 'error'); ok=false; }
+    S.bidders.forEach((b, i) => {
+      if (!b.name?.trim()) { toast(`Bidder ${i+1} name is required`, 'error'); ok=false; }
+    });
+  }
+  if (!ok) toast('Please fix the errors highlighted below', 'error');
+  return ok;
+}
+function showError(id, msg) {
+  const field = el(id)?.closest('.field');
+  if (!field) return;
+  field.classList.add('has-error');
+  const err = field.querySelector('.field-error');
+  if (err) err.textContent = msg;
+}
+function clearErrors() {
+  document.querySelectorAll('.field.has-error').forEach(f => f.classList.remove('has-error'));
+}
+
+/* ── COLLECT (save form values before navigating) ────────────── */
+function collectCurrentStep() {
+  if (S.step === 1) {
+    S.contract = {
+      name: val('c_name'), no: val('c_no'), funds: val('c_funds'),
+      ee: nval('c_ee'), bidsec: nval('c_bidsec'),
+      bidsecdate: val('c_bidsecdate'), bidvalid: val('c_bidvalid'),
+      period: val('c_period'), advdate: val('c_advdate'),
+      closedate: val('c_closedate'), closetime: val('c_closetime'),
+      cont: nval('c_cont') || 10, venue: val('c_venue')
+    };
+  }
+  if (S.step === 9) {
+    S.recommendation = el('recommendation')?.value || S.recommendation;
+    S.addlNotes = el('addlNotes')?.value || '';
+  }
+}
+
+/* ── INIT TABLE DATA ─────────────────────────────────────────── */
+function initTableData(tbl) {
+  if (!S[tbl]) S[tbl] = {};
+  const keys = tbl === 'table1'
+    ? T1_ITEMS.map(i => i.no)
+    : T2_SECTIONS.flatMap(s => s.items.map(i => i.key));
+  keys.forEach(k => {
+    if (!S[tbl][k]) S[tbl][k] = {};
+    for (let i = 0; i < S.numBidders; i++) {
+      if (S[tbl][k][i] === undefined) S[tbl][k][i] = 'Y';
+    }
+  });
+}
+
+/* ── TOGGLE CELL ─────────────────────────────────────────────── */
+function cycleToggle(tbl, key, bi, btn) {
+  const cycle = { Y:'N', N:'NA', NA:'Y' };
+  const labels = { Y:'✓', N:'✗', NA:'N/A' };
+  const cls    = { Y:'yes', N:'no', NA:'na' };
+  const cur = S[tbl][key][bi];
+  const nxt = cycle[cur];
+  S[tbl][key][bi] = nxt;
+  btn.textContent  = labels[nxt];
+  btn.className    = `tog ${cls[nxt]}`;
+  persist();
+}
+function toggleHtml(tbl, key, bi) {
+  const v2 = S[tbl]?.[key]?.[bi] || 'Y';
+  const labels = { Y:'✓', N:'✗', NA:'N/A' };
+  const cls    = { Y:'yes', N:'no', NA:'na' };
+  return `<div class="toggle-group"><button class="tog ${cls[v2]}" onclick="cycleToggle('${tbl}','${key}',${bi},this)">${labels[v2]}</button></div>`;
+}
+function getToggleText(tbl, key, bi) {
+  return { Y:'✓', N:'✗', NA:'N/A' }[S[tbl]?.[key]?.[bi] || 'Y'];
+}
+
+/* ── BILL CALCULATIONS ───────────────────────────────────────── */
+function calcBidder(bi) {
+  const provSum   = S.bills.filter(b => b.isProvisional).reduce((s,b) => s + (parseFloat(b.bidAmounts[bi]) || 0), 0);
+  const subTotal1 = S.bills.reduce((s,b) => s + (parseFloat(b.bidAmounts[bi]) || 0), 0);
+  const subTotal2 = subTotal1 - provSum;
+  const discount  = S.bidders[bi]?.discount || 0;
+  const subTotal3 = subTotal2 - discount;
+  const subTotal4 = subTotal3 + provSum;
+  const cont      = (S.contract.cont || 10) / 100;
+  const contingency = subTotal4 * cont;
+  const grandTotal  = subTotal4 + contingency;
+  const ee          = S.contract.ee || 0;
+  const variation   = ee > 0 ? (subTotal3 - ee) / ee * 100 : 0;
+  return { provSum, subTotal1, subTotal2, discount, subTotal3, subTotal4, contingency, grandTotal, variation };
+}
+function calcEE() {
+  const provSum   = S.bills.filter(b => b.isProvisional).reduce((s,b) => s + (parseFloat(b.engineerEst)||0), 0);
+  const total     = S.bills.reduce((s,b) => s + (parseFloat(b.engineerEst)||0), 0);
+  const sub2      = total - provSum;
+  const cont      = (S.contract.cont || 10) / 100;
+  const sub4      = sub2 + provSum;
+  return { provSum, total, sub2, sub4, contingency: sub4*cont, grand: sub4 + sub4*cont };
+}
+function getRankedBidders() {
+  return S.bidders
+    .map((b, i) => ({ ...b, idx: i, ...calcBidder(i) }))
+    .filter((_, i) => S.responsive[i] !== false)
+    .sort((a, b) => a.subTotal3 - b.subTotal3)
+    .map((b, rank) => ({ ...b, rank: rank + 1 }));
+}
+
+/* ── SAVE / LOAD (file) ──────────────────────────────────────── */
+function saveProgress() {
+  collectCurrentStep();
+  persist();
+  const toSave = { ...S, completedSteps: [...S.completedSteps] };
+  const blob = new Blob([JSON.stringify(toSave, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `bideval_${(S.contract.no || 'progress').replace(/[\/\\: ]/g, '_')}_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  toast('Progress saved to file', 'success');
+}
+function loadProgress(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const saved = JSON.parse(ev.target.result);
+      saved.completedSteps = new Set(saved.completedSteps || []);
+      S = { ...defaultState(), ...saved };
+      persist();
+      render();
+      toast('Progress loaded successfully', 'success');
+    } catch { toast('Invalid save file. Please use a valid BidEval JSON file.', 'error'); }
+  };
+  reader.readAsText(file);
+}
+
+/* ── MAIN RENDER ─────────────────────────────────────────────── */
+function render() {
+  renderSidebar();
+  const pct = S.step === 0 ? 0 : Math.round((S.step / (STEPS.length - 1)) * 100);
+  const mainEl = el('main');
+  const renderers = [
+    renderWelcome, renderContract, renderCommittee, renderBidders,
+    renderTable1, renderTable2, renderBills, renderTable3, renderTable45, renderReview
+  ];
+  const fn = renderers[S.step];
+  if (fn) fn(mainEl);
+
+  // Progress bar in main
+  const existingBar = el('progressBar');
+  if (existingBar) existingBar.querySelector('.progress-fill').style.width = pct + '%';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STEP RENDERERS
+═══════════════════════════════════════════════════════════════ */
+
+/* ── STEP 0: WELCOME ─────────────────────────────────────────── */
+function renderWelcome(main) {
+  main.innerHTML = `
+  <div class="welcome-wrap">
+    <div class="welcome-card">
+      <div class="welcome-logo">📋</div>
+      <h1 class="welcome-title">Bid Evaluation Wizard</h1>
+      <p class="welcome-sub">A step-by-step SBD 1 compliant procurement evaluation tool for the National Water Supply & Drainage Board.</p>
+      <div class="welcome-features">
+        <div class="welcome-feature"><span class="welcome-feature-icon"><span class="ms sm fill">📐</span></span> SBD 1 Standard Format</div>
+        <div class="welcome-feature"><span class="welcome-feature-icon"><span class="ms sm fill">🔢</span></span> Auto-Calculations</div>
+        <div class="welcome-feature"><span class="welcome-feature-icon"><span class="ms sm fill">💾</span></span> Saves Locally</div>
+        <div class="welcome-feature"><span class="welcome-feature-icon"><span class="ms sm fill">📋</span></span> Excel Export</div>
+        <div class="welcome-feature"><span class="welcome-feature-icon"><span class="ms sm fill">🌙</span></span> Dark / Light Mode</div>
+        <div class="welcome-feature"><span class="welcome-feature-icon"><span class="ms sm fill">📱</span></span> Mobile Friendly</div>
+      </div>
+      <div class="welcome-actions">
+        <button class="btn btn-primary btn-lg" style="justify-content:center" onclick="startNew()">
+          ${icon(ICONS.arrow_r, 18)} Start New Evaluation
+        </button>
+        ${S.contract?.name ? `
+        <button class="btn btn-secondary btn-lg" style="justify-content:center" onclick="resumeSession()">
+          ↩ Resume: ${esc(S.contract.name.slice(0,40))}${S.contract.name.length>40?'…':''}
+        </button>` : ''}
+        <label class="btn btn-ghost btn-lg" style="justify-content:center;cursor:pointer">
+          ${MS("upload_file","lg")} Load Saved Progress
+          <input type="file" accept=".json" style="display:none" onchange="loadProgress(event)"/>
+        </label>
+      </div>
+      <div style="margin-top:20px;font-size:11px;color:var(--text-3);line-height:1.6">
+        All data is stored in your browser only.<br>Nothing is sent to any server.
+      </div>
+    </div>
+  </div>`;
+}
+function goHome(){el('app').style.display='none';el('landing').style.display='flex';}
+function launchApp(){el('landing').style.display='none';el('app').style.display='block';if(!S.contract?.name)S.step=1;render();}
+function startNew() {
+  if (S.contract?.name && !confirm('Start a new evaluation? Your current progress will be cleared.')) return;
+  S = defaultState();
+  persist();
+  el('landing').style.display='none';
+  el('app').style.display='block';
+  goToStep(1, true);
+}
+function resumeSession() {
+  el('landing').style.display='none';
+  el('app').style.display='block';
+  goToStep(S.step || 1, true);
+}
+
+/* ── STEP 1: CONTRACT ────────────────────────────────────────── */
+function renderContract(main) {
+  const c = S.contract;
+  main.innerHTML = `
+  ${progressBar(1)}
+  ${pageHeader('📄','Contract Details','Enter all tender and contract information. Fields marked <span style="color:var(--red)">*</span> are required.')}
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-header-title">General Information</div><div class="card-header-sub">Contract identification and scope</div></div>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="field full">
+          <label>Contract Title <span class="req">*</span></label>
+          <input id="c_name" value="${esc(c.name)}" placeholder="e.g. Excavation & Backfilling of uPVC Pipe Trenches in Kommala Middle Road, Kalutara Region"/>
+          <div class="field-error"></div>
+        </div>
+        <div class="field">
+          <label>Contract No. <span class="req">*</span></label>
+          <input id="c_no" value="${esc(c.no)}" placeholder="e.g. W-S/P&C/C/LAY(17)/KAL/NRW/2024/26"/>
+          <div class="field-error"></div>
+        </div>
+        <div class="field">
+          <label>Source of Funds</label>
+          <select id="c_funds">
+            ${['NRW','ADB','World Bank','Government of Sri Lanka','JICA','Other'].map(f=>`<option ${c.funds===f?'selected':''}>${f}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-header-title">Financial Parameters</div><div class="card-header-sub">Engineer's estimate, bid security and contingency</div></div>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="field">
+          <label>Engineer's Estimate (Excl. VAT & Contingency) — LKR <span class="req">*</span></label>
+          <input id="c_ee" type="number" value="${c.ee||''}" placeholder="e.g. 26948320"/>
+          <div class="field-hint">Enter the net value without VAT or contingency</div>
+          <div class="field-error"></div>
+        </div>
+        <div class="field">
+          <label>Bid Security Amount — LKR <span class="req">*</span></label>
+          <input id="c_bidsec" type="number" value="${c.bidsec||''}" placeholder="e.g. 444600"/>
+          <div class="field-hint">Typically 1–2% of Engineer's Estimate</div>
+          <div class="field-error"></div>
+        </div>
+        <div class="field">
+          <label>Contingency % (applied on Sub Total 4)</label>
+          <input id="c_cont" type="number" value="${c.cont||10}" min="0" max="30"/>
+          <div class="field-hint">Typically 10% as per NWSDB standard</div>
+        </div>
+        <div class="field">
+          <label>Contract Period</label>
+          <input id="c_period" value="${esc(c.period)}" placeholder="e.g. 30 Days / 6 Months"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-header-title">Key Dates</div><div class="card-header-sub">Tender timeline and validity periods</div></div>
+    </div>
+    <div class="card-body">
+      <div class="form-grid g3">
+        <div class="field">
+          <label>Bid Advertisement Date</label>
+          <input id="c_advdate" type="date" value="${c.advdate||''}"/>
+        </div>
+        <div class="field">
+          <label>Bid Closing Date</label>
+          <input id="c_closedate" type="date" value="${c.closedate||''}"/>
+        </div>
+        <div class="field">
+          <label>Bid Closing Time</label>
+          <input id="c_closetime" value="${esc(c.closetime)}" placeholder="e.g. 10.00 Hours"/>
+        </div>
+        <div class="field">
+          <label>Bid Validity Date</label>
+          <input id="c_bidvalid" type="date" value="${c.bidvalid||''}"/>
+          <div class="field-hint">Date up to which bid prices are valid</div>
+        </div>
+        <div class="field">
+          <label>Bid Security Validity Date</label>
+          <input id="c_bidsecdate" type="date" value="${c.bidsecdate||''}"/>
+          <div class="field-hint">Must be 28 days beyond bid validity</div>
+        </div>
+      </div>
+      <div class="section-divider"><div class="section-divider-line"></div><span class="section-divider-label">Opening Venue</span><div class="section-divider-line"></div></div>
+      <div class="field">
+        <label>Tender Opening Venue</label>
+        <input id="c_venue" value="${esc(c.venue)}" placeholder="e.g. NWSDB, Regional Support Centre (Western – South), No. 07, Angulana Station Road, Moratuwa"/>
+      </div>
+    </div>
+  </div>
+  ${navBar(false, true)}`;
+}
+
+/* ── STEP 2: COMMITTEE ───────────────────────────────────────── */
+function renderCommittee(main) {
+  main.innerHTML = `
+  ${progressBar(2)}
+  ${pageHeader('👥','Evaluation Committee','Add all members of the technical evaluation committee including their roles and designations.')}
+  <div class="card">
+    <div class="card-body">
+      <div class="info-banner info">${MS("info","xs")} <span>The first member will be the <strong>Chairman</strong>. Add all members who will sign the evaluation report.</span></div>
+      <div id="committeeRows"></div>
+      <button class="add-row-btn" onclick="addMember()">${MS("add")} Add Committee Member</button>
+    </div>
+  </div>
+  ${navBar(true, true)}`;
+  renderCommitteeRows();
+}
+function renderCommitteeRows() {
+  const wrap = el('committeeRows');
+  if (!wrap) return;
+  wrap.innerHTML = S.committee.map((m, i) => `
+    <div class="dyn-row dyn-row-committee" style="${i>0?'--has-del:1':''}">
+      <div class="dyn-row-header">Committee Member ${i+1}</div>
+      <div class="field">
+        <label>Role</label>
+        <select onchange="S.committee[${i}].role=this.value;persist()">
+          ${['Chairman','Member','Secretary','Advisor'].map(r=>`<option ${m.role===r?'selected':''}>${r}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label>Full Name</label>
+        <input value="${esc(m.name)}" onchange="S.committee[${i}].name=this.value;persist()" placeholder="e.g. Ms. W. R. S. Fernando"/>
+      </div>
+      <div class="field">
+        <label>Designation</label>
+        <input value="${esc(m.designation)}" onchange="S.committee[${i}].designation=this.value;persist()" placeholder="e.g. CE (P&D, RSC-WS)"/>
+      </div>
+      <div class="field">
+        <label>Department / Office</label>
+        <input value="${esc(m.dept)}" onchange="S.committee[${i}].dept=this.value;persist()" placeholder="e.g. RSC-WS"/>
+      </div>
+      ${i > 0 ? `<button class="btn btn-danger btn-icon" onclick="removeMember(${i})" title="Remove member" style="align-self:end">${MS("delete")}</button>` : ''}
+    </div>`).join('');
+}
+function addMember()     { S.committee.push({role:'Member',name:'',designation:'',dept:''}); renderCommitteeRows(); persist(); }
+function removeMember(i) { S.committee.splice(i,1); renderCommitteeRows(); persist(); }
+
+/* ── STEP 3: BIDDERS ─────────────────────────────────────────── */
+function renderBidders(main) {
+  main.innerHTML = `
+  ${progressBar(3)}
+  ${pageHeader('🏗️','Bidder Information','First, set how many bidders submitted bids. The wizard will adapt all evaluation tables to match exactly.')}
+  <div class="card">
+    <div class="card-body">
+      <div class="bidder-count-wrap">
+        <div>
+          <div class="bidder-count-label">How many bidders submitted bids?</div>
+          <div class="bidder-count-sub">Include all bidders — those who collected the tender and those who ultimately submitted.</div>
+        </div>
+        <div class="num-input-large">
+          <button onclick="changeBidderCount(-1)">−</button>
+          <div class="num-val" id="bidCountDisplay">${S.numBidders || 0}</div>
+          <button onclick="changeBidderCount(1)">+</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-3)">Minimum 2 bidders required for evaluation</div>
+      </div>
+      <div id="bidderRows"></div>
+    </div>
+  </div>
+  ${navBar(true, true)}`;
+  renderBidderRows();
+}
+function changeBidderCount(delta) {
+  const n = Math.max(0, (S.numBidders || 0) + delta);
+  S.numBidders = n;
+  while (S.bidders.length < n) S.bidders.push({ name:'', bidValue:0, collected:'Yes', discount:0, discountRemark:'', nonRespReason:'' });
+  S.bidders = S.bidders.slice(0, n);
+  if (S.responsive.length !== n) S.responsive = S.bidders.map(()=>true);
+  const disp = el('bidCountDisplay');
+  if (disp) disp.textContent = n;
+  renderBidderRows();
+  persist();
+}
+function renderBidderRows() {
+  const wrap = el('bidderRows');
+  if (!wrap) return;
+  if (!S.numBidders) { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = `
+    <div class="section-divider"><div class="section-divider-line"></div><span class="section-divider-label">Bidder Details</span><div class="section-divider-line"></div></div>
+    ${S.bidders.map((b, i) => `
+    <div class="dyn-row dyn-row-bidder">
+      <div class="dyn-row-header">Bidder ${i+1}</div>
+      <div class="field">
+        <label>Company / Contractor Name <span class="req">*</span></label>
+        <input value="${esc(b.name)}" onchange="S.bidders[${i}].name=this.value;persist()" placeholder="M/s. Company Name (Pvt) Ltd"/>
+      </div>
+      <div class="field">
+        <label>Did they collect the tender document?</label>
+        <select onchange="S.bidders[${i}].collected=this.value;persist()">
+          <option ${b.collected!=='No'?'selected':''}>Yes</option>
+          <option ${b.collected==='No'?'selected':''}>No</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Did they submit a bid?</label>
+        <select onchange="S.bidders[${i}].submitted=this.value;persist()">
+          <option ${b.submitted!=='No'?'selected':''}>Yes</option>
+          <option ${b.submitted==='No'?'selected':''}>No</option>
+        </select>
+      </div>
+    </div>`).join('')}`;
+}
+
+/* ── STEP 4: TABLE 1 ─────────────────────────────────────────── */
+function renderTable1(main) {
+  initTableData('table1');
+  main.innerHTML = `
+  ${progressBar(4)}
+  ${pageHeader('📋','Table 1 — Documentary Evidence','Mark whether each required document was submitted by each bidder. Click a button to cycle: ✓ Submitted → ✗ Not Submitted → N/A')}
+  <div class="info-banner warn">${MS("warning","xs")} <span><strong>Important:</strong> An 'X' (Not Submitted) against a mandatory document will be assessed in Table 2 for responsiveness. Mark N/A only when the clause genuinely does not apply.</span></div>
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="eval-table">
+          <thead><tr>
+            <th class="center" style="width:48px">#</th>
+            <th style="width:120px">Reference</th>
+            <th>Description of Required Document</th>
+            ${S.bidders.map((b,i)=>`<th class="center" style="min-width:110px">${i+1}. ${esc(b.name||'Bidder '+(i+1))}</th>`).join('')}
+          </tr></thead>
+          <tbody>
+            ${T1_ITEMS.map(item=>`
+            <tr>
+              <td class="center mono">${item.no}</td>
+              <td><span class="badge brand">${item.ref}</span></td>
+              <td>${item.desc}</td>
+              ${S.bidders.map((_,bi)=>`<td class="center">${toggleHtml('table1',item.no,bi)}</td>`).join('')}
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  ${navBar(true, true)}`;
+}
+
+/* ── STEP 5: TABLE 2 ─────────────────────────────────────────── */
+function renderTable2(main) {
+  initTableData('table2');
+  if (!S.responsive || S.responsive.length !== S.numBidders) {
+    S.responsive = S.bidders.map(()=>true);
+  }
+  main.innerHTML = `
+  ${progressBar(5)}
+  ${pageHeader('✅','Table 2 — Responsiveness Evaluation','Evaluate each bidder against eligibility, qualification, and technical criteria as per Clause 26.')}
+  <div class="info-banner info">${MS("info","xs")} <span>After completing the criteria matrix, set each bidder's final determination in the <strong>Responsiveness Summary</strong> below. Only responsive bids proceed to financial evaluation.</span></div>
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="eval-table">
+          <thead><tr>
+            <th style="width:110px">Ref.</th>
+            <th>Criteria Description</th>
+            ${S.bidders.map((b,i)=>`<th class="center" style="min-width:110px">${i+1}. ${esc(b.name||'Bidder '+(i+1))}</th>`).join('')}
+          </tr></thead>
+          <tbody>
+            ${T2_SECTIONS.map(sec=>`
+              <tr class="section-row"><td colspan="${2+S.numBidders}">${sec.title}</td></tr>
+              ${sec.items.map(item=>`
+              <tr>
+                <td><span class="badge brand">${item.ref}</span></td>
+                <td>${item.desc}</td>
+                ${S.bidders.map((_,bi)=>`<td class="center">${toggleHtml('table2',item.key,bi)}</td>`).join('')}
+              </tr>`).join('')}
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-header-title">Responsiveness Summary</div><div class="card-header-sub">Set the final determination for each bidder. Only responsive bids proceed to financial evaluation.</div></div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="eval-table">
+          <thead><tr>
+            <th class="center" style="width:48px">#</th>
+            <th>Bidder Name</th>
+            <th class="center" style="width:170px">Final Determination</th>
+            <th>Reason for Non-Responsiveness (if applicable)</th>
+          </tr></thead>
+          <tbody>
+            ${S.bidders.map((b,i)=>`
+            <tr>
+              <td class="center mono">${i+1}</td>
+              <td>M/s. ${esc(b.name||'Bidder '+(i+1))}</td>
+              <td class="center">
+                <select style="width:100%;padding:6px 10px;border:1.5px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text);font-size:13px"
+                  onchange="S.responsive[${i}]=this.value==='Responsive';persist()">
+                  <option ${S.responsive[i]!==false?'selected':''}>Responsive</option>
+                  <option ${S.responsive[i]===false?'selected':''}>Non-Responsive</option>
+                </select>
+              </td>
+              <td><input type="text" class="t-left" value="${esc(b.nonRespReason||'')}" onchange="S.bidders[${i}].nonRespReason=this.value;persist()" placeholder="State reason if non-responsive, e.g. Bid security amount incorrect"/></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  ${navBar(true, true)}`;
+}
+
+/* ── STEP 6: BILLS ───────────────────────────────────────────── */
+function renderBills(main) {
+  if (!S.bills.length) {
+    S.bills = [
+      { no:'01', description:'General Items',   engineerEst:0, bidAmounts:Array(S.numBidders).fill(0), isProvisional:false },
+      { no:'02', description:'Provisional Sums',engineerEst:0, bidAmounts:Array(S.numBidders).fill(0), isProvisional:true  },
+      { no:'03', description:'',                engineerEst:0, bidAmounts:Array(S.numBidders).fill(0), isProvisional:false },
+    ];
+  }
+  S.bills.forEach(b => {
+    while (b.bidAmounts.length < S.numBidders) b.bidAmounts.push(0);
+    b.bidAmounts = b.bidAmounts.slice(0, S.numBidders);
+  });
+
+  main.innerHTML = `
+  ${progressBar(6)}
+  ${pageHeader('💰','Bill of Quantities','Enter the Engineer\'s Estimate and each bidder\'s amount for each bill item. Auto-calculations begin immediately.')}
+  <div class="info-banner info">${MS("info","xs")} <span>Check the <strong>PS</strong> column for Provisional Sum bills. These are excluded from Sub Total 2 and re-added in Sub Total 4, as per SBD 1 requirements.</span></div>
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="eval-table" id="billTable">
+          <thead><tr>
+            <th class="center" style="width:56px">Bill No.</th>
+            <th style="min-width:200px">Description</th>
+            <th style="min-width:140px">Engineer's Est. (LKR)</th>
+            ${S.bidders.map((b,i)=>`<th style="min-width:130px" class="center">${i+1}. ${esc(b.name||'Bidder '+(i+1))}<br><small style="font-weight:400;text-transform:none">(LKR)</small></th>`).join('')}
+            <th class="center" style="width:50px" title="Provisional Sum">PS</th>
+            <th style="width:44px"></th>
+          </tr></thead>
+          <tbody id="billBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <button class="add-row-btn" onclick="addBill()">${MS("add")} Add Bill Row</button>
+  <div style="font-size:12px;color:var(--text-3);margin-top:8px;padding:0 4px">
+    <strong>PS</strong> = Provisional Sum — deducted in Sub Total 2, re-added in Sub Total 4 per SBD 1 Clause 29.
+  </div>
+  ${navBar(true, true)}`;
+  renderBillRows();
+}
+function renderBillRows() {
+  const tbody = el('billBody');
+  if (!tbody) return;
+  tbody.innerHTML = S.bills.map((b, i) => `
+    <tr>
+      <td><input type="text" class="t-left" style="width:48px;text-align:center" value="${esc(b.no)}" onchange="S.bills[${i}].no=this.value;persist()"/></td>
+      <td><input type="text" class="t-left" value="${esc(b.description)}" onchange="S.bills[${i}].description=this.value;persist()" placeholder="Bill description"/></td>
+      <td><input type="number" value="${b.engineerEst||''}" onchange="S.bills[${i}].engineerEst=parseFloat(this.value)||0;persist()" placeholder="0.00"/></td>
+      ${b.bidAmounts.map((amt, bi) => `<td><input type="number" value="${amt||''}" onchange="S.bills[${i}].bidAmounts[${bi}]=parseFloat(this.value)||0;persist()" placeholder="0.00"/></td>`).join('')}
+      <td class="center"><input type="checkbox" ${b.isProvisional?'checked':''} onchange="S.bills[${i}].isProvisional=this.checked;persist()" style="width:16px;height:16px;cursor:pointer"/></td>
+      <td class="center">${i>0?`<button class="btn btn-danger btn-icon btn-sm" onclick="removeBill(${i})" title="Remove row">${MS("delete","xs")}</button>`:''}</td>
+    </tr>`).join('');
+}
+function addBill() {
+  S.bills.push({ no: String(S.bills.length+1).padStart(2,'0'), description:'', engineerEst:0, bidAmounts:Array(S.numBidders).fill(0), isProvisional:false });
+  renderBillRows();
+  persist();
+}
+function removeBill(i) { S.bills.splice(i,1); renderBillRows(); persist(); }
+
+/* ── STEP 7: TABLE 3 ─────────────────────────────────────────── */
+function renderTable3(main) {
+  const ee = S.contract.ee || 0;
+  main.innerHTML = `
+  ${progressBar(7)}
+  ${pageHeader('📊','Table 3 — Financial Analysis','Summary of all bid prices as per Clauses 27.1, 28, and 29.2. Non-responsive bids are shown for record but excluded from ranking.')}
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="eval-table">
+          <thead><tr>
+            <th class="center" style="width:48px">S.No</th>
+            <th>Bidder Name</th>
+            <th class="right" style="min-width:180px">Bid Value (LKR)<br><small style="font-weight:400;text-transform:none">Sub Total 1 — Excl. VAT & Cont.</small></th>
+            <th class="center" style="width:130px">Variation over EE</th>
+            <th class="center" style="width:140px">Status</th>
+          </tr></thead>
+          <tbody>
+            ${S.bidders.map((b,i) => {
+              const tot = S.bills.reduce((s,bl)=>s+(parseFloat(bl.bidAmounts[i])||0),0);
+              const vari = ee > 0 ? ((tot-ee)/ee*100) : null;
+              const isR = S.responsive[i] !== false;
+              return `<tr>
+                <td class="center mono">${i+1}</td>
+                <td>M/s. ${esc(b.name||'Bidder '+(i+1))}</td>
+                <td class="right">LKR ${fmt(tot)}</td>
+                <td class="center">${vari !== null ? `<span class="badge ${vari<=0?'green':'amber'}">${fmtP(vari)}</span>` : '—'}</td>
+                <td class="center"><span class="badge ${isR?'green':'red'}">${isR?'✓ Responsive':'✗ Non-Responsive'}</span></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-header-title">Discounts Offered</div><div class="card-header-sub">Record any unconditional discounts offered by responsive bidders (Clause 29.2)</div></div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="eval-table">
+          <thead><tr>
+            <th class="center" style="width:48px">#</th>
+            <th>Bidder</th>
+            <th style="min-width:160px">Discount Amount (LKR)</th>
+            <th>Remarks / Description</th>
+          </tr></thead>
+          <tbody>
+            ${S.bidders.filter((_,i)=>S.responsive[i]!==false).map((b,_,arr)=>{
+              const i = S.bidders.indexOf(b);
+              return `<tr>
+                <td class="center mono">${i+1}</td>
+                <td>M/s. ${esc(b.name||'Bidder '+(i+1))}</td>
+                <td><input type="number" value="${b.discount||''}" onchange="S.bidders[${i}].discount=parseFloat(this.value)||0;persist()" placeholder="0.00 (leave blank if none)"/></td>
+                <td><input type="text" class="t-left" value="${esc(b.discountRemark||'')}" onchange="S.bidders[${i}].discountRemark=this.value;persist()" placeholder="e.g. Unconditional discount offered at bid opening"/></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  ${navBar(true, true)}`;
+}
+
+/* ── STEP 8: TABLE 4 & 5 ─────────────────────────────────────── */
+function renderTable45(main) {
+  const ranked = getRankedBidders();
+  if (!S.table4 || S.table4.length !== S.numBidders) {
+    S.table4 = S.bidders.map(()=>({correctedPrice:0,adjustment:0,remarks:''}));
+  }
+  const eeCalc = calcEE();
+
+  main.innerHTML = `
+  ${progressBar(8)}
+  ${pageHeader('📈','Tables 4 & 5 — Detailed Financial Analysis','Record arithmetic errors and review the auto-calculated detailed financial breakdown with bidder rankings.')}
+
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-header-title">Table 4 — Arithmetic Error Adjustments</div><div class="card-header-sub">Record any arithmetic errors discovered during scrutiny of responsive bids (Clause 29.2 c, d)</div></div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="eval-table">
+          <thead><tr>
+            <th class="center" style="width:48px">Item</th>
+            <th>Bidder</th>
+            <th style="min-width:160px">Corrected Price (LKR)</th>
+            <th style="min-width:160px">Adjustment for Deviations (LKR)</th>
+            <th>Remarks (explain the correction)</th>
+          </tr></thead>
+          <tbody>
+            ${ranked.map(b=>`
+            <tr>
+              <td class="center mono">${b.idx+1}</td>
+              <td>M/s. ${esc(b.name||'Bidder '+(b.idx+1))}</td>
+              <td><input type="number" value="${S.table4[b.idx]?.correctedPrice||''}" onchange="S.table4[${b.idx}].correctedPrice=parseFloat(this.value)||0;persist()" placeholder="Leave blank if no error found"/></td>
+              <td><input type="number" value="${S.table4[b.idx]?.adjustment||''}" onchange="S.table4[${b.idx}].adjustment=parseFloat(this.value)||0;persist()" placeholder="0.00"/></td>
+              <td><input type="text" class="t-left" value="${esc(S.table4[b.idx]?.remarks||'')}" onchange="S.table4[${b.idx}].remarks=this.value;persist()" placeholder="e.g. Arithmetic error in summation at Grand Total — corrected"/></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-header">
+      <div><div class="card-header-title">Table 5 — Detailed Financial Analysis</div><div class="card-header-sub">Auto-calculated for all responsive bidders. Rankings are determined by Sub Total 3 (lowest evaluated cost).</div></div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="eval-table">
+          <thead><tr>
+            <th class="center" style="width:52px">Bill</th>
+            <th style="min-width:200px">Description</th>
+            <th class="right" style="min-width:150px">Engineer's Est. (LKR)</th>
+            ${ranked.map(b=>`<th class="right" style="min-width:150px">${b.idx+1}. ${esc(b.name||'Bidder '+(b.idx+1))}<br><small style="font-weight:400;text-transform:none">(LKR)</small></th>`).join('')}
+          </tr></thead>
+          <tbody>
+            ${S.bills.map(bl=>`
+            <tr>
+              <td class="center mono">${bl.no}</td>
+              <td>${esc(bl.description)}${bl.isProvisional?` <span class="badge brand" style="font-size:10px">PS</span>`:''}
+              </td>
+              <td class="right">${fmt(bl.engineerEst)}</td>
+              ${ranked.map(b=>`<td class="right">${fmt(parseFloat(bl.bidAmounts[b.idx])||0)}</td>`).join('')}
+            </tr>`).join('')}
+            <tr class="subtotal-row"><td class="center">A</td><td>Sub Total 1</td><td class="right">${fmt(eeCalc.total)}</td>${ranked.map(b=>`<td class="right">${fmt(b.subTotal1)}</td>`).join('')}</tr>
+            <tr><td class="center">B</td><td>Less: Provisional Sums</td><td class="right">(${fmt(eeCalc.provSum)})</td>${ranked.map(b=>`<td class="right">(${fmt(b.provSum)})</td>`).join('')}</tr>
+            <tr class="subtotal-row"><td class="center">C</td><td>Sub Total 2 (A − B)</td><td class="right">${fmt(eeCalc.sub2)}</td>${ranked.map(b=>`<td class="right">${fmt(b.subTotal2)}</td>`).join('')}</tr>
+            <tr><td class="center">D</td><td>Less: Discount (if any)</td><td class="right">—</td>${ranked.map(b=>`<td class="right">${b.discount>0?'('+fmt(b.discount)+')':'—'}</td>`).join('')}</tr>
+            <tr class="subtotal-row"><td class="center">E</td><td>Sub Total 3 (C − D) — Evaluated Cost</td><td class="right">${fmt(eeCalc.sub2)}</td>${ranked.map(b=>`<td class="right">${fmt(b.subTotal3)}</td>`).join('')}</tr>
+            <tr><td></td><td>Variation over Engineer's Estimate</td><td class="center">—</td>${ranked.map(b=>`<td class="center"><span class="badge ${b.variation<=0?'green':'amber'}">${fmtP(b.variation)}</span></td>`).join('')}</tr>
+            <tr class="rank-row"><td></td><td><strong>Rank</strong></td><td class="center">—</td>${ranked.map(b=>`<td class="center"><strong>${b.rank}</strong></td>`).join('')}</tr>
+            <tr><td class="center">F</td><td>Add: Provisional Sums</td><td class="right">${fmt(eeCalc.provSum)}</td>${ranked.map(b=>`<td class="right">${fmt(b.provSum)}</td>`).join('')}</tr>
+            <tr class="subtotal-row"><td class="center">G</td><td>Sub Total 4 (E + F)</td><td class="right">${fmt(eeCalc.sub4)}</td>${ranked.map(b=>`<td class="right">${fmt(b.subTotal4)}</td>`).join('')}</tr>
+            <tr><td class="center">H</td><td>Add: Contingencies ${S.contract.cont||10}% (on Sub Total 4)</td><td class="right">${fmt(eeCalc.contingency)}</td>${ranked.map(b=>`<td class="right">${fmt(b.contingency)}</td>`).join('')}</tr>
+            <tr class="grand-row"><td></td><td><strong>Grand Total (G + H) — Excl. VAT</strong></td><td class="right"><strong>${fmt(eeCalc.grand)}</strong></td>${ranked.map(b=>`<td class="right"><strong>${fmt(b.grandTotal)}</strong></td>`).join('')}</tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  ${navBar(true, true)}`;
+}
+
+/* ── STEP 9: REVIEW & EXPORT ─────────────────────────────────── */
+function renderReview(main) {
+  const ranked = getRankedBidders();
+  const winner = ranked[0];
+  const nonResp = S.bidders.filter((_,i) => S.responsive[i] === false);
+  const ee = S.contract.ee || 0;
+
+  const defaultRec = winner
+    ? `Based on the review of documents submitted during the bidding stage and after the clarifications requested by bidders, following recommendation is made.\n\nIt is recommended to award the contract to M/s. ${winner.name} to a total contract value of Sri Lankan Rupees (LKR ${fmt(winner.subTotal3)}) plus Provisional Sum of LKR ${fmt(winner.provSum)} plus ${S.contract.cont||10}% Contingencies LKR ${fmt(winner.contingency)} plus VAT.`
+    : '';
+
+  main.innerHTML = `
+  ${progressBar(9)}
+  ${pageHeader('🏆','Review & Export','Review the evaluation summary and export your complete Excel report.')}
+
+  <div class="summary-grid">
+    <div class="summary-item">
+      <div class="summary-item-label">Total Bidders</div>
+      <div class="summary-item-value">${S.numBidders}</div>
+      <div class="summary-item-sub">Submitted bids</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-item-label">Responsive</div>
+      <div class="summary-item-value" style="color:var(--green)">${ranked.length}</div>
+      <div class="summary-item-sub">Proceed to financial eval.</div>
+    </div>
+    <div class="summary-item">
+      <div class="summary-item-label">Non-Responsive</div>
+      <div class="summary-item-value" style="color:var(--red)">${nonResp.length}</div>
+      <div class="summary-item-sub">Rejected</div>
+    </div>
+    <div class="summary-item highlight">
+      <div class="summary-item-label">Engineer's Estimate</div>
+      <div class="summary-item-value">LKR ${fmt(ee)}</div>
+      <div class="summary-item-sub">Excl. VAT & Contingency</div>
+    </div>
+  </div>
+
+  ${winner ? `
+  <div class="card" style="border-color:var(--green);background:var(--green-bg)">
+    <div class="card-body">
+      <div style="display:flex;align-items:flex-start;gap:14px">
+        <div style="font-size:28px">🏆</div>
+        <div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--green);margin-bottom:4px">Recommended Award — Rank 1</div>
+          <div style="font-size:20px;font-weight:700;color:var(--text);margin-bottom:10px">M/s. ${esc(winner.name)}</div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--text-2)">
+            <span>Contract Value: <strong>LKR ${fmt(winner.subTotal3)}</strong></span>
+            <span>Provisional Sum: <strong>LKR ${fmt(winner.provSum)}</strong></span>
+            <span>Contingency: <strong>LKR ${fmt(winner.contingency)}</strong></span>
+            <span>Variation over EE: <strong class="${winner.variation<=0?'':''}"><span class="badge ${winner.variation<=0?'green':'amber'}">${fmtP(winner.variation)}</span></strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>` : `<div class="info-banner warn">${MS("warning")} No responsive bidders found. Review Table 2 responsiveness determinations.</div>`}
+
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-header-title">All Responsive Bidders — Final Ranking</div></div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="eval-table">
+          <thead><tr>
+            <th class="center" style="width:60px">Rank</th>
+            <th>Bidder Name</th>
+            <th class="right">Evaluated Cost (Sub Total 3)</th>
+            <th class="right">Grand Total (excl. VAT)</th>
+            <th class="center">Variation</th>
+          </tr></thead>
+          <tbody>
+            ${ranked.map(b=>`
+            <tr ${b.rank===1?'class="grand-row"':''}>
+              <td class="center"><strong>${b.rank===1?'🏆 1st':b.rank===2?'🥈 2nd':b.rank===3?'🥉 3rd':b.rank+'th'}</strong></td>
+              <td>M/s. ${esc(b.name)}</td>
+              <td class="right">LKR ${fmt(b.subTotal3)}</td>
+              <td class="right">LKR ${fmt(b.grandTotal)}</td>
+              <td class="center"><span class="badge ${b.variation<=0?'green':'amber'}">${fmtP(b.variation)}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-header-title">Conclusion & Recommendation</div><div class="card-header-sub">Review and edit if needed before exporting</div></div>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <label>Recommendation Paragraph</label>
+        <textarea id="recommendation" rows="6">${esc(S.recommendation || defaultRec)}</textarea>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label>Additional Notes / Clarifications (optional)</label>
+        <textarea id="addlNotes" rows="3" placeholder="e.g. Clarifications were requested from bidders on the following...">${esc(S.addlNotes||'')}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn btn-ghost" onclick="back()">${MS("arrow_back")} Back</button>
+    <div class="nav-right">
+      <button class="btn btn-secondary" onclick="saveProgress()">${MS("save")} Save Progress</button>
+      <button class="btn btn-success btn-lg" onclick="exportExcel()">${MS("table_view","lg")} Export Excel Report</button>
+    </div>
+  </div>`;
+}
+
+/* ── NAV BAR HELPER ──────────────────────────────────────────── */
+function navBar(showBack=true, showNext=true) {
+  const isLast = S.step >= STEPS.length - 1;
+  return `<div class="nav-bar">
+    ${showBack ? `<button class="btn btn-ghost" onclick="back()">${MS("arrow_back")} Back</button>` : '<div></div>'}
+    <div class="nav-right">
+      <button class="btn btn-secondary" onclick="saveProgress()">${MS("save")} Save</button>
+      ${showNext && !isLast ? `<button class="btn btn-primary" onclick="next()">Next ${MS("arrow_forward")}</button>` : ''}
+    </div>
+  </div>`;
+}
+function pageHeader(icn, title, sub='') {
+  return `<div class="page-header">
+    <div id="progressBar" class="progress-strip"><div class="progress-fill" style="width:${Math.round(S.step/(STEPS.length-1)*100)}%"></div></div>
+    <div class="page-header-inner">
+      <div class="page-icon">${icn}</div>
+      <div>
+        <div class="page-title">${title}</div>
+        ${sub ? `<div class="page-sub">${sub}</div>` : ''}
+        <div class="page-badge">Step ${S.step} of ${STEPS.length-1}</div>
+      </div>
+    </div>
+  </div>`;
+}
+function progressBar(step) { return ''; } // Embedded in pageHeader
+
+/* ═══════════════════════════════════════════════════════════════
+   EXCEL EXPORT
+═══════════════════════════════════════════════════════════════ */
+function exportExcel() {
+  S.recommendation = el('recommendation')?.value || S.recommendation;
+  S.addlNotes = el('addlNotes')?.value || '';
+  persist();
+
+  const wb = XLSX.utils.book_new();
+  const AB = { alignment:{ horizontal:'center', wrapText:true } };
+  const AL = { alignment:{ horizontal:'left'   } };
+  const AR = { alignment:{ horizontal:'right'  } };
+  const NUM = '#,##0.00';
+  const PCT = '0.0%';
+
+  function brd(s={}) { return { ...s, border:{ top:{style:'thin'}, bottom:{style:'thin'}, left:{style:'thin'}, right:{style:'thin'} } }; }
+  function h(v, extra={}) { return { v, s: brd({ font:{bold:true,color:{rgb:'FFFFFF'},sz:10}, fill:{fgColor:{rgb:'1B4FD8'}}, alignment:{horizontal:'center',wrapText:true}, ...extra }) }; }
+  function c(v, s={}) { return { v, s: brd(s) }; }
+  function n(v, s={}) { return { v: Number(v)||0, t:'n', s: brd({ numFmt:NUM, alignment:{horizontal:'right'}, ...s }) }; }
+  function p(v, s={}) { return { v: Number(v)||0, t:'n', s: brd({ numFmt:PCT, alignment:{horizontal:'center'}, ...s }) }; }
+  function sectionH(txt, span) { return [{ v:txt, s: brd({ font:{bold:true,color:{rgb:'1B4FD8'},sz:10}, fill:{fgColor:{rgb:'D4E3FF'}}, alignment:{horizontal:'left'} }) }, ...Array(span-1).fill({v:'',s:brd({fill:{fgColor:{rgb:'D4E3FF'}}})})] ; }
+  function boldRow(label, sub, eeV, vals, clr='EFF3FF') {
+    return [c(label,{font:{bold:true},alignment:AB,fill:{fgColor:{rgb:clr}}}), c(sub,{font:{bold:true},fill:{fgColor:{rgb:clr}}}), n(eeV,{font:{bold:true},fill:{fgColor:{rgb:clr}}}), ...vals.map(v=>n(v,{font:{bold:true},fill:{fgColor:{rgb:clr}}}))];
+  }
+
+  const ranked = getRankedBidders();
+  const eeCalc = calcEE();
+
+  // ── Cover ──
+  const cover = [
+    [{v:'MINISTRY OF WATER SUPPLY', s:{font:{bold:true,sz:14}, alignment:{horizontal:'center'}}}],
+    [{v:'NATIONAL WATER SUPPLY & DRAINAGE BOARD', s:{font:{bold:true,sz:12}, alignment:{horizontal:'center'}}}],
+    [],
+    [{v:'BID EVALUATION REPORT (Based on SBD 1)', s:{font:{bold:true,sz:13,color:{rgb:'1B4FD8'}}, alignment:{horizontal:'center'}}}],
+    [],
+    [c('CONTRACT TITLE',{font:{bold:true}}), c(S.contract.name||'')],
+    [c('CONTRACT NO.',{font:{bold:true}}), c(S.contract.no||'')],
+    [c('SOURCE OF FUNDS',{font:{bold:true}}), c(S.contract.funds||'')],
+    [c("ENGINEER'S ESTIMATE (Excl. VAT & Cont.)",{font:{bold:true}}), n(S.contract.ee||0)],
+    [c('BID SECURITY AMOUNT',{font:{bold:true}}), n(S.contract.bidsec||0)],
+    [c('BID SECURITY VALIDITY DATE',{font:{bold:true}}), c(S.contract.bidsecdate||'')],
+    [c('BID VALIDITY DATE',{font:{bold:true}}), c(S.contract.bidvalid||'')],
+    [c('CONTRACT PERIOD',{font:{bold:true}}), c(S.contract.period||'')],
+    [c('ADVERTISEMENT DATE',{font:{bold:true}}), c(S.contract.advdate||'')],
+    [c('BID CLOSING DATE & TIME',{font:{bold:true}}), c((S.contract.closedate||'') + (S.contract.closetime?' at '+S.contract.closetime:''))],
+    [c('CONTINGENCY %',{font:{bold:true}}), c((S.contract.cont||10)+'%')],
+    [c('OPENING VENUE',{font:{bold:true}}), c(S.contract.venue||'')],
+    [],
+    [{v:'EVALUATION COMMITTEE', s:{font:{bold:true,sz:11}}}],
+    [h('Role'), h('Full Name'), h('Designation'), h('Department/Office')],
+    ...S.committee.map(m=>[c(m.role,AB),c(m.name),c(m.designation),c(m.dept)]),
+    [],
+    [{v:'BIDDERS', s:{font:{bold:true,sz:11}}}],
+    [h('#',AB), h('Company Name'), h('Collected Tender?',AB), h('Submitted Bid?',AB)],
+    ...S.bidders.map((b,i)=>[c(i+1,{...AB}),c('M/s. '+(b.name||'')),c(b.collected||'Yes',AB),c(b.submitted||'Yes',AB)]),
+  ];
+  const wsCov = XLSX.utils.aoa_to_sheet(cover);
+  wsCov['!cols']=[{wch:36},{wch:55},{wch:22},{wch:22}];
+  wsCov['!merges']=[{s:{r:0,c:0},e:{r:0,c:3}},{s:{r:1,c:0},e:{r:1,c:3}},{s:{r:3,c:0},e:{r:3,c:3}}];
+  XLSX.utils.book_append_sheet(wb, wsCov, 'Cover');
+
+  // ── Table 1 ──
+  const t1 = [[{v:'TABLE 1 — SUBMISSION OF DOCUMENTARY EVIDENCE (Clause 12)', s:{font:{bold:true,sz:12,color:{rgb:'1B4FD8'}}}}],[],
+    [h('#',AB), h('Reference'), h('Description of Required Document'), ...S.bidders.map((b,i)=>h(`${i+1}. ${b.name||'Bidder '+(i+1)}`))],
+    ...T1_ITEMS.map(it=>[c(it.no,AB), c(it.ref), c(it.desc), ...S.bidders.map((_,bi)=>c(getToggleText('table1',it.no,bi),{...AB,font:{bold:true}}))])
+  ];
+  const wsT1 = XLSX.utils.aoa_to_sheet(t1);
+  wsT1['!cols']=[{wch:5},{wch:14},{wch:55},...S.bidders.map(()=>({wch:18}))];
+  wsT1['!merges']=[{s:{r:0,c:0},e:{r:0,c:2+S.numBidders}}];
+  XLSX.utils.book_append_sheet(wb, wsT1, 'Table 1');
+
+  // ── Table 2 ──
+  const t2 = [[{v:'TABLE 2 — EXAMINATION OF BIDS & DETERMINATION OF RESPONSIVENESS (Clause 26)', s:{font:{bold:true,sz:12,color:{rgb:'1B4FD8'}}}}],[],
+    [h('Reference'), h('Criteria Description'), ...S.bidders.map((b,i)=>h(`${i+1}. ${b.name||'Bidder '+(i+1)}`))],
+    ...T2_SECTIONS.flatMap(sec=>[
+      sectionH(sec.title, 2+S.numBidders),
+      ...sec.items.map(it=>[c(it.ref), c(it.desc), ...S.bidders.map((_,bi)=>c(getToggleText('table2',it.key,bi),{...AB,font:{bold:true}}))])
+    ]),
+    [],
+    [{v:'RESPONSIVENESS SUMMARY', s:{font:{bold:true,sz:11}}}],
+    [h('#',AB), h('Bidder'), h('Determination',AB), h('Reason for Non-Responsiveness')],
+    ...S.bidders.map((b,i)=>{
+      const isR = S.responsive[i]!==false;
+      return [c(i+1,AB),c('M/s. '+(b.name||'')),c(isR?'Responsive':'Non-Responsive',{...AB,font:{bold:true,color:{rgb:isR?'0F7B54':'C53030'}}}),c(b.nonRespReason||'')];
+    })
+  ];
+  const wsT2 = XLSX.utils.aoa_to_sheet(t2);
+  wsT2['!cols']=[{wch:14},{wch:55},...S.bidders.map(()=>({wch:18}))];
+  wsT2['!merges']=[{s:{r:0,c:0},e:{r:0,c:1+S.numBidders}}];
+  XLSX.utils.book_append_sheet(wb, wsT2, 'Table 2');
+
+  // ── Table 3 ──
+  const ee = S.contract.ee||0;
+  const t3 = [[{v:'TABLE 3 — FINANCIAL ANALYSIS (Clauses 27.1, 28, 29.2)', s:{font:{bold:true,sz:12,color:{rgb:'1B4FD8'}}}}],[],
+    [h('S.No',AB), h('Bidder Name'), h('Bid Value (LKR)\nSub Total 1*'), h('Variation over EE',AB), h('Status',AB), h('Discount Offered (LKR)'), h('Remarks')],
+    ...S.bidders.map((b,i)=>{
+      const tot = S.bills.reduce((s,bl)=>s+(parseFloat(bl.bidAmounts[i])||0),0);
+      const vari = ee>0?(tot-ee)/ee:0;
+      const isR = S.responsive[i]!==false;
+      return [c(i+1,AB),c('M/s. '+(b.name||'')),n(tot),p(vari,{font:{color:{rgb:vari<=0?'0F7B54':'B45309'}}}),c(isR?'Responsive':'Non-Responsive',{...AB,font:{bold:true,color:{rgb:isR?'0F7B54':'C53030'}}}),n(b.discount||0),c(b.discountRemark||'')];
+    }),
+    [],
+    [{v:'* Without Contingency and VAT and offered discounts', s:{font:{italic:true,color:{rgb:'6B7280'}}}}],
+  ];
+  const wsT3 = XLSX.utils.aoa_to_sheet(t3);
+  wsT3['!cols']=[{wch:5},{wch:35},{wch:22},{wch:16},{wch:16},{wch:22},{wch:35}];
+  wsT3['!merges']=[{s:{r:0,c:0},e:{r:0,c:6}}];
+  XLSX.utils.book_append_sheet(wb, wsT3, 'Table 3');
+
+  // ── Table 4 ──
+  const t4 = [[{v:'TABLE 4 — ARITHMETIC ERROR ADJUSTMENTS', s:{font:{bold:true,sz:12,color:{rgb:'1B4FD8'}}}}],[],
+    [h('Item',AB), h('Bidder'), h('Corrected Price (LKR)'), h('Adjusted for Deviations (LKR)'), h('Remarks / Explanation')],
+    ...ranked.map(b=>[c(b.idx+1,AB),c('M/s. '+(b.name||'')),n(S.table4[b.idx]?.correctedPrice||0),n(S.table4[b.idx]?.adjustment||0),c(S.table4[b.idx]?.remarks||'')])
+  ];
+  const wsT4 = XLSX.utils.aoa_to_sheet(t4);
+  wsT4['!cols']=[{wch:5},{wch:35},{wch:22},{wch:25},{wch:45}];
+  wsT4['!merges']=[{s:{r:0,c:0},e:{r:0,c:4}}];
+  XLSX.utils.book_append_sheet(wb, wsT4, 'Table 4');
+
+  // ── Table 5 ──
+  const t5 = [[{v:'TABLE 5 — DETAILED FINANCIAL ANALYSIS', s:{font:{bold:true,sz:12,color:{rgb:'1B4FD8'}}}}],[],
+    [h('Bill',AB), h('Description'), h("Engineer's Estimate (LKR)"), ...ranked.map(b=>h(`${b.idx+1}. ${b.name||'Bidder '+(b.idx+1)} (LKR)`))],
+    ...S.bills.map(bl=>[c(bl.no,AB),c(bl.description+(bl.isProvisional?' [PS]':'')),n(parseFloat(bl.engineerEst)||0),...ranked.map(b=>n(parseFloat(bl.bidAmounts[b.idx])||0))]),
+    boldRow('A','Sub Total 1',eeCalc.total,ranked.map(b=>b.subTotal1)),
+    [c('B',AB),c('Less: Provisional Sums'),n(eeCalc.provSum),...ranked.map(b=>n(b.provSum))],
+    boldRow('C','Sub Total 2 (A − B)',eeCalc.sub2,ranked.map(b=>b.subTotal2)),
+    [c('D',AB),c('Less: Discount (if any)'),n(0),...ranked.map(b=>n(b.discount))],
+    boldRow('E','Sub Total 3 (C − D) — Evaluated Cost',eeCalc.sub2,ranked.map(b=>b.subTotal3)),
+    [c('',AB),c('Variation over Engineer\'s Estimate'),c('—',AB),...ranked.map(b=>p(b.variation/100,{font:{bold:true,color:{rgb:b.variation<=0?'0F7B54':'B45309'}}}))],
+    [c('',{fill:{fgColor:{rgb:'FFF3CD'}}}),c('Rank',{font:{bold:true},fill:{fgColor:{rgb:'FFF3CD'}}}),c('—',{...AB,fill:{fgColor:{rgb:'FFF3CD'}}}),...ranked.map(b=>c(b.rank,{...AB,font:{bold:true},fill:{fgColor:{rgb:'FFF3CD'}}}))],
+    [c('F',AB),c('Add: Provisional Sums'),n(eeCalc.provSum),...ranked.map(b=>n(b.provSum))],
+    boldRow('G','Sub Total 4 (E + F)',eeCalc.sub4,ranked.map(b=>b.subTotal4)),
+    [c('H',AB),c(`Add: Contingencies ${S.contract.cont||10}% (on Sub Total 4)`),n(eeCalc.contingency),...ranked.map(b=>n(b.contingency))],
+    boldRow('','Grand Total (G + H) — Excluding VAT',eeCalc.grand,ranked.map(b=>b.grandTotal),'D4F0E4'),
+  ];
+  const wsT5 = XLSX.utils.aoa_to_sheet(t5);
+  wsT5['!cols']=[{wch:6},{wch:38},{wch:22},...ranked.map(()=>({wch:22}))];
+  wsT5['!merges']=[{s:{r:0,c:0},e:{r:0,c:2+ranked.length}}];
+  XLSX.utils.book_append_sheet(wb, wsT5, 'Table 5');
+
+  // ── Recommendation ──
+  const rec = [
+    [{v:'5.0  CONCLUSION AND RECOMMENDATION', s:{font:{bold:true,sz:13,color:{rgb:'1B4FD8'}}}}],[],
+    [{v:S.recommendation||''}],[],
+    [{v:'ADDITIONAL NOTES / CLARIFICATIONS', s:{font:{bold:true,sz:11}}}],
+    [{v:S.addlNotes||'(None)'}],[],
+    [{v:'ANNEXES', s:{font:{bold:true,sz:11}}}],
+    [{v:'1. Summary of Bid Securities (Annex I)'}],
+    [{v:'2. Summary of Financial Performance (Annex II)'}],
+    [{v:'3. Financial Capacity (Annex III)'}],[],
+    [{v:'TECHNICAL EVALUATION COMMITTEE', s:{font:{bold:true,sz:11}}}],[],
+    [h('Role',AB), h('Full Name'), h('Designation'), h('Signature')],
+    ...S.committee.map(m=>[c(m.role,AB),c(m.name),c(m.designation),c('.......................')]),
+  ];
+  const wsRec = XLSX.utils.aoa_to_sheet(rec);
+  wsRec['!cols']=[{wch:14},{wch:32},{wch:30},{wch:25}];
+  wsRec['!merges']=[{s:{r:0,c:0},e:{r:0,c:3}},{s:{r:2,c:0},e:{r:2,c:3}},{s:{r:5,c:0},e:{r:5,c:3}}];
+  XLSX.utils.book_append_sheet(wb, wsRec, 'Recommendation');
+
+  const fname = `Bid_Evaluation_${(S.contract.no||'Report').replace(/[\/\\: ]/g,'_')}_${new Date().toISOString().slice(0,10)}.xlsx`;
+  XLSX.writeFile(wb, fname);
+  toast('Excel report exported successfully!', 'success', 4000);
+}
+
+/* ── BOOT ────────────────────────────────────────────────────── */
+initTheme();
+hydrate();
+render();
+
+
+function loadFromLanding(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const saved = JSON.parse(ev.target.result);
+      saved.completedSteps = new Set(saved.completedSteps || []);
+      S = { ...defaultState(), ...saved };
+      persist(); launchApp(); toast('Session loaded successfully', 'success');
+    } catch { toast('Invalid save file', 'error'); }
+  };
+  reader.readAsText(file);
+}
+
+</script>
+</body>
+</html>
